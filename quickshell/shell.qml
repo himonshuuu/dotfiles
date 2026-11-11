@@ -154,6 +154,12 @@ ShellRoot {
                 catalog: catalogService
             }
 
+            // qs ipc call wallpicker <toggle|open|hide>
+            Wallpaper.Picker {
+                screen: v.modelData
+                wallpaper: wallpaperService
+            }
+
             // SUPER+Tab window switcher - hold SUPER, tap Tab, release to confirm
             SwitcherUi.Switcher {
                 screen: v.modelData

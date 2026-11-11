@@ -58,6 +58,9 @@ hl.bind(mainMod .. " + SHIFT + P", hl.dsp.exec_cmd("qs ipc call screenshot pick"
 -- in itself (services/wallpaper/Wallpaper.qml), so no awww/find/shuf needed
 hl.bind(mainMod .. " + ALT + N", hl.dsp.exec_cmd("qs ipc call wallpaper random"))
 
+-- Wallpaper picker (Quickshell): grid of ~/Pictures/Wallpapers, click to apply
+hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd("qs ipc call wallpicker toggle"))
+
 -- Window switcher (Quickshell): hold SUPER, tap Tab, release SUPER to confirm.
 -- Binds cycle the selection; the confirm-on-release is the input.keyboard.key
 -- handler below, since a compositor release bind can't fire for a modifier
