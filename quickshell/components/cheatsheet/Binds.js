@@ -10,6 +10,7 @@ var groups = [
             { keys: "SUPER + S", label: "Quick settings" },
             { keys: "SUPER + N", label: "Notifications" },
             { keys: "SUPER + M", label: "Power menu" },
+            { keys: "SUPER + O", label: "Window overview" },
             { keys: "SUPER + /", label: "Keyboard shortcuts" }
         ]
     },

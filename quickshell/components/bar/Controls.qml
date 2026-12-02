@@ -15,6 +15,8 @@ Rectangle {
     required property var net       // services/network/Network.qml
     required property var notifications // services/notifications/NotificationCenter.qml
     required property var updates   // services/power/Updates.qml
+    required property var profiles  // services/power/Profiles.qml
+    required property var recorder  // services/screenshot/Recorder.qml
     property var toggleNotif: function() {}
     property var openPowerMenu: function() {}
     property var openQuickSettings: function() {}
@@ -42,6 +44,60 @@ Rectangle {
         id: row
         anchors.centerIn: parent
         spacing: 6
+
+        Item {
+            width: 20
+            height: pill.cell
+            visible: pill.profiles && pill.profiles.available
+                && pill.profiles.current !== "balanced"
+
+            Text {
+                anchors.centerIn: parent
+                text: pill.profiles.current === "power-saver" ? "󰌪" : "󰓅"
+                color: Theme.accentText
+                font.family: Theme.textFont
+                font.pixelSize: 13
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: pill.openQuickSettings("")
+            }
+        }
+
+        Item {
+            width: recRow.implicitWidth
+            height: pill.cell
+            visible: pill.recorder && pill.recorder.recording
+
+            Row {
+                id: recRow
+                anchors.centerIn: parent
+                spacing: 4
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "●"
+                    color: Theme.hot
+                    font.pixelSize: 8
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: pill.recorder ? pill.recorder.elapsed : ""
+                    color: Theme.textSecondary
+                    font.family: Theme.textFont
+                    font.pixelSize: Theme.pixelSize
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: if (pill.recorder) pill.recorder.stop()
+            }
+        }
 
         Item {
             width: updatesRow.implicitWidth

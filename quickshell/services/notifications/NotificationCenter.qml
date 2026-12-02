@@ -44,7 +44,7 @@ Item {
         actionIconsSupported: true
         imageSupported: true
         bodyMarkupSupported: false   // bodies are rendered as plain text
-        inlineReplySupported: false
+        inlineReplySupported: true
 
         onNotification: function(n) {
             root.adopt(n);
@@ -131,6 +131,8 @@ Item {
             urgency: NotificationUrgency.toString(n.urgency),
             expireTimeout: n.expireTimeout,
             actionList: actionsOf(n),
+            hasReply: n.hasInlineReply === true,
+            replyPlaceholder: n.inlineReplyPlaceholder || "Reply",
             reason: reason || "",
             active: false,
             ref: null
@@ -157,7 +159,8 @@ Item {
         for (i = 0; i < rows.length; i++) {
             var r = rows[i];
             fp += r.id + "|" + r.active + "|" + r.app + "|" + r.summary + "|"
-                + r.body + "|" + r.urgency + "|" + r.actionList.length + "\n";
+                + r.body + "|" + r.urgency + "|" + r.actionList.length + "|"
+                + r.hasReply + "\n";
         }
         if (fp === fingerprint) return;
         fingerprint = fp;
@@ -174,6 +177,11 @@ Item {
         if (!row || !row.ref) return;
         var a = row.ref.actions[index];
         if (a) a.invoke();
+    }
+
+    function reply(row, text) {
+        if (!row || !row.ref || !text) return;
+        row.ref.sendInlineReply(String(text));
     }
 
     function dismissAll() {

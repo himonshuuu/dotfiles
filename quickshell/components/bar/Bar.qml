@@ -26,6 +26,8 @@ PanelWindow {
     required property var net       // services/network/Network.qml
     required property var notifications // services/notifications/NotificationCenter.qml
     required property var updates   // services/power/Updates.qml
+    required property var profiles  // services/power/Profiles.qml
+    required property var recorder  // services/screenshot/Recorder.qml
     required property var activity  // services/activity/Activity.qml
     property var toggleNotif: function() {}
     property var openPowerMenu: function() {}
@@ -49,9 +51,17 @@ PanelWindow {
         apps: win.apps
     }
 
+    Tray {
+        id: tray
+        window: win
+        anchors.right: controls.left
+        anchors.rightMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
+    }
+
     Indicators {
         id: indicators
-        anchors.right: controls.left
+        anchors.right: tray.left
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
         activity: win.activity
@@ -82,6 +92,8 @@ PanelWindow {
         net: win.net
         notifications: win.notifications
         updates: win.updates
+        profiles: win.profiles
+        recorder: win.recorder
         toggleNotif: win.toggleNotif
         openPowerMenu: win.openPowerMenu
         openQuickSettings: win.openQuickSettings

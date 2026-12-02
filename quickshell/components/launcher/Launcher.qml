@@ -31,6 +31,9 @@ PanelWindow {
     signal opened()
 
     readonly property var results: catalog.results
+    readonly property bool calcMode: input.text.charAt(0) === "="
+    readonly property string calcResult: win.calculate(input.text.slice(1))
+    readonly property bool calcValid: win.calcMode && win.calcResult !== ""
     readonly property int columns: 7
     readonly property int rowsPerPage: 5
     readonly property int pageSize: columns * rowsPerPage
@@ -45,6 +48,7 @@ PanelWindow {
         function toggle(): void { win.toggle() }
         function open(): void { win.open() }
         function hide(): void { win.close() }
+        function calc(expression: string): string { return win.calculate(expression) }
     }
 
     // ----------------------------------------------------------------- keys
@@ -70,6 +74,81 @@ PanelWindow {
         if (!entry) return
         win.close()
         win.catalog.launch(entry)
+    }
+
+    // Tiny recursive-descent calculator. Avoids eval while still handling
+    // unary signs, parentheses and the four operators plus modulo.
+    function calculate(expression) {
+        const expr = String(expression).replace(/\s+/g, "")
+        if (expr === "" || !/^[0-9+\-*/().%]+$/.test(expr)) return ""
+
+        let pos = 0
+        function peek() { return expr.charAt(pos) }
+
+        function parseExpression() {
+            let value = parseTerm()
+            while (peek() === "+" || peek() === "-") {
+                const op = peek()
+                pos++
+                const rhs = parseTerm()
+                value = op === "+" ? value + rhs : value - rhs
+            }
+            return value
+        }
+
+        function parseTerm() {
+            let value = parseFactor()
+            while (peek() === "*" || peek() === "/" || peek() === "%") {
+                const op = peek()
+                pos++
+                const rhs = parseFactor()
+                if ((op === "/" || op === "%") && rhs === 0) throw "zero"
+                value = op === "*" ? value * rhs
+                    : op === "/" ? value / rhs : value % rhs
+            }
+            return value
+        }
+
+        function parseFactor() {
+            if (peek() === "+") { pos++; return parseFactor() }
+            if (peek() === "-") { pos++; return -parseFactor() }
+            if (peek() === "(") {
+                pos++
+                const value = parseExpression()
+                if (peek() !== ")") throw "paren"
+                pos++
+                return value
+            }
+
+            const start = pos
+            while (/[0-9.]/.test(peek())) pos++
+            if (start === pos) throw "number"
+            const number = Number(expr.slice(start, pos))
+            if (!isFinite(number)) throw "number"
+            return number
+        }
+
+        try {
+            const result = parseExpression()
+            if (pos !== expr.length || !isFinite(result)) return ""
+            return String(Math.round(result * 1e10) / 1e10)
+        } catch (error) {
+            return ""
+        }
+    }
+
+    function copyCalc() {
+        if (!win.calcValid) return
+        Quickshell.execDetached(["wl-copy", win.calcResult])
+        win.close()
+    }
+
+    function webSearch() {
+        const query = input.text.trim()
+        if (query === "") return
+        Quickshell.execDetached(["xdg-open",
+            "https://duckduckgo.com/?q=" + encodeURIComponent(query)])
+        win.close()
     }
 
     function launchSelected() {
@@ -192,7 +271,10 @@ PanelWindow {
                             event.accepted = true
                         } else if (event.key === Qt.Key_Return
                                    || event.key === Qt.Key_Enter) {
-                            win.launchSelected()
+                            if (win.calcValid) win.copyCalc()
+                            else if (win.results.length === 0
+                                     && input.text.trim() !== "") win.webSearch()
+                            else win.launchSelected()
                             event.accepted = true
                         } else if (event.key === Qt.Key_Down) {
                             win.move(0, 1)
@@ -220,6 +302,22 @@ PanelWindow {
                     }
                 }
             }
+
+            Text {
+                visible: win.calcValid
+                Layout.maximumWidth: 180
+                text: win.calcValid ? "= " + win.calcResult : ""
+                color: Theme.accentText
+                font.family: Theme.textFont
+                font.pixelSize: 15
+                elide: Text.ElideLeft
+                MouseArea {
+                    anchors.fill: parent
+                    anchors.margins: -4
+                    cursorShape: Qt.PointingHandCursor
+                    onClicked: win.copyCalc()
+                }
+            }
         }
     }
 
@@ -235,6 +333,34 @@ PanelWindow {
 
         MouseArea {
             anchors.fill: parent
+        }
+
+        Rectangle {
+            anchors.centerIn: parent
+            visible: win.results.length === 0 && !win.calcValid
+                && input.text.trim() !== ""
+            width: Math.min(parent.width - 80, 380)
+            height: 40
+            radius: 10
+            color: webHover.hovered ? Theme.bgItemHover : Theme.bgItem
+
+            Text {
+                anchors.centerIn: parent
+                width: parent.width - 24
+                horizontalAlignment: Text.AlignHCenter
+                text: "Search the web for “" + input.text.trim() + "”"
+                color: Theme.textSecondary
+                font.family: Theme.textFont
+                font.pixelSize: 11
+                elide: Text.ElideRight
+            }
+
+            HoverHandler { id: webHover }
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: win.webSearch()
+            }
         }
 
         Grid {

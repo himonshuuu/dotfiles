@@ -22,6 +22,25 @@ PanelWindow {
     readonly property int closedX: 400
     readonly property int panelW: 392
 
+    readonly property var rows: win.grouped(win.center ? win.center.items : [])
+
+    function grouped(items) {
+        return items.map(function(item) {
+            return Object.assign({}, item, { app: item.app || "Other" })
+        }).sort(function(a, b) {
+            return String(a.app).localeCompare(String(b.app))
+                || ((b.id || 0) - (a.id || 0))
+        })
+    }
+
+    function appCount(app) {
+        var count = 0
+        const items = win.center ? win.center.items : []
+        for (var i = 0; i < items.length; i++)
+            if ((items[i].app || "Other") === app) count++
+        return count
+    }
+
     // Only occupy the screen while the panel is actually on screen, otherwise a
     // transparent surface would swallow clicks along the right edge.
     visible: win.isOpen || panel.x < win.closedX
@@ -29,6 +48,8 @@ PanelWindow {
     WlrLayershell.layer: WlrLayer.Overlay
     WlrLayershell.namespace: "notifviewer"
     WlrLayershell.exclusiveZone: -1
+    WlrLayershell.keyboardFocus: win.isOpen
+        ? WlrKeyboardFocus.OnDemand : WlrKeyboardFocus.None
 
     IpcHandler {
         target: "notifviewer"
@@ -140,8 +161,29 @@ PanelWindow {
                     anchors.fill: parent
                     clip: true
                     spacing: 4
-                    model: win.center ? win.center.items : []
+                    model: win.rows
                     boundsBehavior: Flickable.StopAtBounds
+                    section.property: "app"
+                    section.criteria: ViewSection.FullString
+
+                    section.delegate: Item {
+                        width: list.width
+                        height: 24
+
+                        Text {
+                            anchors.left: parent.left
+                            anchors.leftMargin: 6
+                            anchors.bottom: parent.bottom
+                            anchors.bottomMargin: 2
+                            text: section
+                                + (win.appCount(section) > 1
+                                    ? "  ·  " + win.appCount(section) : "")
+                            color: Theme.textMuted
+                            font.family: Theme.textFont
+                            font.pixelSize: 10
+                            font.weight: Font.Medium
+                        }
+                    }
 
                     delegate: Rectangle {
                         id: row
@@ -222,6 +264,7 @@ PanelWindow {
 
                                     Text {
                                         Layout.fillWidth: true
+                                        visible: false
                                         text: row.modelData.app
                                         color: Theme.textMuted
                                         font.family: Theme.textFont
@@ -257,6 +300,52 @@ PanelWindow {
                                     wrapMode: Text.Wrap
                                     maximumLineCount: 3
                                     elide: Text.ElideRight
+                                }
+
+                                Rectangle {
+                                    Layout.fillWidth: true
+                                    Layout.preferredHeight: 28
+                                    visible: row.isLive && row.modelData.hasReply
+                                    radius: 6
+                                    color: Theme.bg
+                                    border.width: 1
+                                    border.color: replyInput.activeFocus
+                                        ? Theme.accentText : Theme.border
+
+                                    Text {
+                                        anchors.left: parent.left
+                                        anchors.leftMargin: 8
+                                        anchors.right: parent.right
+                                        anchors.rightMargin: 8
+                                        anchors.verticalCenter: parent.verticalCenter
+                                        visible: replyInput.text.length === 0
+                                        text: row.modelData.replyPlaceholder || "Reply"
+                                        color: Theme.textMuted
+                                        font.family: Theme.textFont
+                                        font.pixelSize: 11
+                                    }
+
+                                    TextInput {
+                                        id: replyInput
+                                        anchors.fill: parent
+                                        anchors.leftMargin: 8
+                                        anchors.rightMargin: 8
+                                        verticalAlignment: TextInput.AlignVCenter
+                                        color: Theme.textPrimary
+                                        selectionColor: Theme.accent
+                                        selectedTextColor: Theme.textPrimary
+                                        font.family: Theme.textFont
+                                        font.pixelSize: 11
+                                        clip: true
+
+                                        onAccepted: {
+                                            if (text.trim() !== "") {
+                                                win.center.reply(row.modelData,
+                                                    text.trim());
+                                                text = "";
+                                            }
+                                        }
+                                    }
                                 }
 
                                 RowLayout {

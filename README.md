@@ -5,7 +5,7 @@ Arch Linux + Hyprland (Lua) with a Quickshell island bar.
 | folder | what |
 |---|---|
 | `hypr/` | monitors, appearance, input, keybinds, autostart, window rules |
-| `quickshell/` | GNOME-style top bar, OSD, notifications, app-grid launcher, power menu, lock screen, wallpaper, screenshot, quick settings (Wi-Fi, Bluetooth, volume, brightness, DND, night light, updates), polkit agent |
+| `quickshell/` | GNOME-style top bar with system tray, OSD, notifications, app-grid launcher, window overview, power menu, lock screen, wallpaper, screenshot/recording, quick settings (Wi-Fi, Bluetooth, volume, brightness, DND, night light, power profiles, updates), polkit agent |
 | `kitty/` | terminal |
 
 ## Install
@@ -28,8 +28,9 @@ qs ipc call <target> <function>
 ```
 
 Targets: `notifcenter`, `notifviewer`, `launcher`, `powermenu`, `quicksettings`,
-`calendar`, `caffeine`, `nightlight`, `updates`, `cheatsheet`, `wallpaper`,
-`screenshot`, `bluetooth`, `network`, `polkit`, `session`.
+`calendar`, `caffeine`, `nightlight`, `powerprofile`, `updates`, `recorder`,
+`cheatsheet`, `overview`, `wallpaper`, `screenshot`, `bluetooth`, `network`,
+`polkit`, `session`.
 
 Quick settings opens with `SUPER + S`; click the clock/date in the bar for the
 calendar; `SUPER + /` opens the keyboard shortcut cheat sheet.
@@ -76,6 +77,17 @@ D-Bus through `quickshell/scripts/iwd_bridge.py`, so it needs `iwd`,
 - **Updates** uses `paru -Qu` so AUR packages are included; it falls back to
   `checkupdates` / `pacman -Qu` if paru is missing. The Update button opens
   `kitty -e paru -Syu`.
+- **Power profile** needs `power-profiles-daemon`; the row is hidden until it
+  is installed and the service is running:
+
+  ```sh
+  sudo pacman -S power-profiles-daemon
+  sudo systemctl enable --now power-profiles-daemon
+  ```
+- **Record** uses `wf-recorder` for video-only full-screen capture (no audio);
+  it saves to `~/Videos`.
+- **Overview** (`SUPER + O`) shows live window thumbnails; clicking one focuses
+  it. The tray icons sit left of the notification bell.
 - **Cheatsheet** is curated from `hypr/keybinds.lua` because Hyprland's Lua
   binding metadata exposes dispatcher indices instead of command text.
 

@@ -30,7 +30,9 @@ PanelWindow {
     required property var notifications
     required property var caffeine
     required property var nightLight
+    required property var profiles
     required property var updates
+    required property var recorder
 
     property var openNotifs: function() {}
     property var openPowerMenu: function() {}
@@ -279,6 +281,56 @@ PanelWindow {
                     active: win.nightLight.active
                     available: win.nightLight.available
                     onToggled: win.nightLight.toggle()
+                }
+
+                QsToggle {
+                    Layout.fillWidth: true
+                    glyph: "󰑊"
+                    label: "Record"
+                    active: win.recorder.recording
+                    available: win.recorder.available
+                    onToggled: win.recorder.toggle()
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                visible: win.profiles.available
+
+                Text {
+                    text: "Power"
+                    color: Theme.textMuted
+                    font.family: Theme.textFont
+                    font.pixelSize: 9
+                }
+
+                Repeater {
+                    model: win.profiles.profiles
+
+                    Rectangle {
+                        required property var modelData
+                        Layout.fillWidth: true
+                        height: 26
+                        radius: 6
+                        color: win.profiles.current === modelData
+                            ? Theme.activeBg : Theme.bgItem
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: win.profiles.label(modelData)
+                            color: win.profiles.current === modelData
+                                ? Theme.textPrimary : Theme.textSecondary
+                            font.family: Theme.textFont
+                            font.pixelSize: 9
+                        }
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.profiles.setProfile(modelData)
+                        }
+                    }
                 }
             }
 

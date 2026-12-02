@@ -27,6 +27,7 @@ import "components/screenshot" as Screenshot
 import "components/quicksettings" as QuickSettings
 import "components/calendar" as CalendarUi
 import "components/cheatsheet" as CheatsheetUi
+import "components/overview" as OverviewUi
 import "components/polkit" as PolkitUi
 
 ShellRoot {
@@ -35,6 +36,7 @@ ShellRoot {
     Power.Battery { id: batteryService }
     Power.Session { id: sessionService }
     Power.Caffeine { id: caffeineService }
+    Power.Profiles { id: profilesService }
     Power.Updates { id: updatesService }
     Media.Player { id: mediaService }
     Network.Network { id: netService }
@@ -64,6 +66,7 @@ ShellRoot {
 
     // region screenshot - replaces the grim/slurp/wl-copy/notify-send bash line
     Shot.Shutter { id: shutterService }
+    Shot.Recorder { id: recorderService }
 
     // qs ipc call screenshot <pick|full|info>
     Shot.Ipc { shutter: shutterService }
@@ -145,6 +148,8 @@ ShellRoot {
                 net: netService
                 notifications: notifCenter
                 updates: updatesService
+                profiles: profilesService
+                recorder: recorderService
                 activity: activityService
                 openQuickSettings: function(section) {
                     calendarPopup.close();
@@ -178,13 +183,16 @@ ShellRoot {
                 notifications: notifCenter
                 caffeine: caffeineService
                 nightLight: nightLightService
+                profiles: profilesService
                 updates: updatesService
+                recorder: recorderService
                 openNotifs: function() { notifViewer.isOpen = true }
                 openPowerMenu: function() { powerMenu.open() }
                 onOpened: {
                     calendarPopup.close();
                     launcherPopup.close();
                     cheatsheetPopup.close();
+                    overviewPopup.close();
                 }
             }
 
@@ -197,6 +205,7 @@ ShellRoot {
                     quickSettings.close();
                     launcherPopup.close();
                     cheatsheetPopup.close();
+                    overviewPopup.close();
                 }
             }
 
@@ -215,6 +224,7 @@ ShellRoot {
                     quickSettings.close();
                     calendarPopup.close();
                     cheatsheetPopup.close();
+                    overviewPopup.close();
                 }
             }
 
@@ -226,6 +236,20 @@ ShellRoot {
                     quickSettings.close();
                     calendarPopup.close();
                     launcherPopup.close();
+                    overviewPopup.close();
+                }
+            }
+
+            // qs ipc call overview <toggle|open|hide|info>
+            OverviewUi.Overview {
+                id: overviewPopup
+                screen: v.modelData
+                apps: appsService
+                onOpened: {
+                    quickSettings.close();
+                    calendarPopup.close();
+                    launcherPopup.close();
+                    cheatsheetPopup.close();
                 }
             }
 
