@@ -5,7 +5,7 @@ Arch Linux + Hyprland (Lua) with a Quickshell island bar.
 | folder | what |
 |---|---|
 | `hypr/` | monitors, appearance, input, keybinds, autostart, window rules |
-| `quickshell/` | GNOME-style top bar with system tray, OSD, notifications, app-grid launcher, window overview, power menu, lock screen, wallpaper, screenshot/recording, quick settings (Wi-Fi, Bluetooth, volume, brightness, DND, night light, power profiles, updates), polkit agent |
+| `quickshell/` | GNOME-style top bar, OSD, notifications, app-grid launcher, window overview, power menu, lock screen, wallpaper, screenshot/recording, quick settings (Wi-Fi, Bluetooth, volume, brightness, DND, night light, power profiles, updates), polkit agent |
 | `kitty/` | terminal |
 
 ## Install
@@ -87,7 +87,7 @@ D-Bus through `quickshell/scripts/iwd_bridge.py`, so it needs `iwd`,
 - **Record** uses `wf-recorder` for video-only full-screen capture (no audio);
   it saves to `~/Videos`.
 - **Overview** (`SUPER + O`) shows live window thumbnails; clicking one focuses
-  it. The tray icons sit left of the notification bell.
+  it.
 - **Cheatsheet** is curated from `hypr/keybinds.lua` because Hyprland's Lua
   binding metadata exposes dispatcher indices instead of command text.
 

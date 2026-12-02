@@ -51,17 +51,9 @@ PanelWindow {
         apps: win.apps
     }
 
-    Tray {
-        id: tray
-        window: win
-        anchors.right: controls.left
-        anchors.rightMargin: 10
-        anchors.verticalCenter: parent.verticalCenter
-    }
-
     Indicators {
         id: indicators
-        anchors.right: tray.left
+        anchors.right: controls.left
         anchors.rightMargin: 10
         anchors.verticalCenter: parent.verticalCenter
         activity: win.activity
