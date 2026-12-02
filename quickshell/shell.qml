@@ -6,6 +6,7 @@ import "services/power" as Power
 import "services/apps" as Apps
 import "services/media" as Media
 import "services/network" as Network
+import "services/calendar" as CalendarService
 import "services/activity" as Activity
 import "services/audio" as Audio
 import "services/display" as Display
@@ -35,6 +36,7 @@ ShellRoot {
     Media.Player { id: mediaService }
     Network.Network { id: netService }
     Network.Wifi { id: wifiService }
+    CalendarService.Events { id: calendarEvents }
     Activity.Activity { id: activityService }
     Apps.Running { id: appsService }
     Apps.Catalog { id: catalogService }
@@ -175,6 +177,7 @@ ShellRoot {
             CalendarUi.CalendarPopup {
                 id: calendarPopup
                 screen: v.modelData
+                events: calendarEvents
                 onOpened: {
                     quickSettings.close();
                     launcherPopup.close();

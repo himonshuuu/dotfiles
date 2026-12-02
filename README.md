@@ -31,7 +31,32 @@ Targets: `notifcenter`, `notifviewer`, `launcher`, `powermenu`, `quicksettings`,
 `calendar`, `wallpaper`, `screenshot`, `bluetooth`, `network`, `polkit`, `session`.
 
 Quick settings opens with `SUPER + S`; click the clock/date in the bar for the
-calendar. The Wi-Fi section talks to `iwd` over
+calendar.
+
+## Calendar
+
+The clock opens a month view with an agenda for the selected day. Events come
+from Google Calendar's read-only iCal feeds, so there is no OAuth app, API key,
+or Google API project.
+
+1. Google Calendar → Settings → select the calendar → **Integrate calendar** →
+   copy **Secret address in iCal format**.
+2. Copy the example config and paste the address into it:
+
+   ```sh
+   cp quickshell/config/calendar.example.json quickshell/config/calendar.json
+   ```
+
+3. Replace the `Personal` URL. The `Holidays` entry points at Google's public
+   holiday feed; change `en.indian` to your country (for example `en.usa` or
+   `en.uk`), or delete that feed.
+
+The panel refreshes every 15 minutes and whenever it is opened. Complex
+recurring events, all-day events, and overrides are expanded by
+`quickshell/scripts/calendar_sync.py`.
+
+`quickshell/config/calendar.json` is gitignored: the secret iCal address is
+effectively a read-only calendar password. The Wi-Fi section talks to `iwd` over
 D-Bus through `quickshell/scripts/iwd_bridge.py`, so it needs `iwd`,
 `python-dbus`, and `python-gobject` rather than NetworkManager.
 

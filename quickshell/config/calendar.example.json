@@ -1,0 +1,16 @@
+{
+  "feeds": [
+    {
+      "name": "Personal",
+      "url": "https://calendar.google.com/calendar/ical/REPLACE_WITH_CALENDAR_ID/private-REPLACE_WITH_TOKEN/basic.ics",
+      "color": "#d09a95"
+    },
+    {
+      "name": "Holidays",
+      "url": "https://calendar.google.com/calendar/ical/en.indian%23holiday%40group.v.calendar.google.com/public/basic.ics",
+      "color": "#a98e86"
+    }
+  ],
+  "daysBehind": 7,
+  "daysAhead": 120
+}

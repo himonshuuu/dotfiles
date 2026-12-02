@@ -6,3 +6,6 @@
 
 # generated caches
 *.log
+
+# Google Calendar secret ICS feed (read-only password)
+quickshell/config/calendar.json
