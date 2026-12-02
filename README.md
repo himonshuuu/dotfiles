@@ -73,8 +73,9 @@ D-Bus through `quickshell/scripts/iwd_bridge.py`, so it needs `iwd`,
 - **Awake** holds a Wayland idle inhibitor until toggled off.
 - **Night** uses `hyprsunset` (`sudo pacman -S hyprsunset`). The service starts
   it on demand if it is not already running.
-- **Updates** prefers `checkupdates` from `pacman-contrib` and falls back to
-  `pacman -Qu`. The Update button opens `kitty -e sudo pacman -Syu`.
+- **Updates** uses `paru -Qu` so AUR packages are included; it falls back to
+  `checkupdates` / `pacman -Qu` if paru is missing. The Update button opens
+  `kitty -e paru -Syu`.
 - **Cheatsheet** is curated from `hypr/keybinds.lua` because Hyprland's Lua
   binding metadata exposes dispatcher indices instead of command text.
 

@@ -2,8 +2,8 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 
-// Pending Arch updates. checkupdates is preferred (it uses a temporary sync
-// database); pacman -Qu is the fallback when pacman-contrib is not installed.
+// Pending Arch + AUR updates. paru -Qu is preferred because it also sees AUR
+// packages; checkupdates / pacman -Qu are fallbacks for machines without paru.
 Item {
     id: root
     visible: false
@@ -17,7 +17,9 @@ Item {
     Process {
         id: check
         command: ["sh", "-c",
-            "if command -v checkupdates >/dev/null 2>&1; then checkupdates; else pacman -Qu; fi"]
+            "if command -v paru >/dev/null 2>&1; then paru -Qu; " +
+            "elif command -v checkupdates >/dev/null 2>&1; then checkupdates; " +
+            "else pacman -Qu; fi"]
         running: false
 
         stdout: StdioCollector {
@@ -64,7 +66,7 @@ Item {
     }
 
     function openUpdater() {
-        Quickshell.execDetached(["kitty", "-e", "sudo", "pacman", "-Syu"]);
+        Quickshell.execDetached(["kitty", "-e", "paru", "-Syu"]);
     }
 
     IpcHandler {
