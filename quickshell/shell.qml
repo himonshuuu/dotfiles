@@ -24,6 +24,7 @@ import "components/lockscreen" as LockScreen
 import "components/wallpaper" as Wallpaper
 import "components/screenshot" as Screenshot
 import "components/quicksettings" as QuickSettings
+import "components/calendar" as CalendarUi
 import "components/polkit" as PolkitUi
 
 ShellRoot {
@@ -115,8 +116,18 @@ ShellRoot {
 
             Bar.Bar {
                 screen: v.modelData
-                toggleNotif: function() { quickSettings.open("notifications") }
-                openPowerMenu: function() { powerMenu.open() }
+                toggleNotif: function() {
+                    calendarPopup.close();
+                    quickSettings.open("notifications");
+                }
+                openPowerMenu: function() {
+                    calendarPopup.close();
+                    powerMenu.open();
+                }
+                toggleCalendar: function() {
+                    quickSettings.close();
+                    calendarPopup.toggle();
+                }
                 apps: appsService
                 media: mediaService
                 battery: batteryService
@@ -124,7 +135,10 @@ ShellRoot {
                 wifi: wifiService
                 net: netService
                 activity: activityService
-                openQuickSettings: function(section) { quickSettings.open(section) }
+                openQuickSettings: function(section) {
+                    calendarPopup.close();
+                    quickSettings.open(section);
+                }
             }
 
             // hover card over the center player
@@ -151,6 +165,20 @@ ShellRoot {
                 center: notifCenter
                 openNotifs: function() { notifViewer.isOpen = true }
                 openPowerMenu: function() { powerMenu.open() }
+                onOpened: {
+                    calendarPopup.close();
+                    launcherPopup.close();
+                }
+            }
+
+            // click the clock/date in the bar: qs ipc call calendar <toggle|open|hide|info>
+            CalendarUi.CalendarPopup {
+                id: calendarPopup
+                screen: v.modelData
+                onOpened: {
+                    quickSettings.close();
+                    launcherPopup.close();
+                }
             }
 
             // pkexec / anything else that asks polkitd for privileges
@@ -161,8 +189,13 @@ ShellRoot {
 
             // qs ipc call launcher <toggle|open|hide>
             Launcher.Launcher {
+                id: launcherPopup
                 screen: v.modelData
                 catalog: catalogService
+                onOpened: {
+                    quickSettings.close();
+                    calendarPopup.close();
+                }
             }
 
             // qs ipc call wallpicker <toggle|open|hide>

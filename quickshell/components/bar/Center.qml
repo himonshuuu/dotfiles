@@ -10,6 +10,7 @@ Rectangle {
     color: "transparent"
 
     required property var media
+    property var openCalendar: function() {}
 
     Timer {
         interval: 1000; running: true; repeat: true; triggeredOnStart: true
@@ -24,9 +25,43 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 10
 
-        Text { id: clock; color: Theme.textPrimary; font.pixelSize: Theme.pixelSize; font.family: Theme.textFont }
-        Text { text: "•"; color: Theme.textMuted }
-        Text { id: date; color: Theme.textSecondary; font.pixelSize: Theme.pixelSize; font.family: Theme.textFont }
+        Item {
+            id: clockBlock
+            implicitWidth: clockRow.implicitWidth
+            implicitHeight: clockRow.implicitHeight
+
+            Row {
+                id: clockRow
+                anchors.centerIn: parent
+                spacing: 10
+
+                Text {
+                    id: clock
+                    color: clockMouse.containsMouse ? Theme.accentText : Theme.textPrimary
+                    font.pixelSize: Theme.pixelSize
+                    font.family: Theme.textFont
+                }
+
+                Text { text: "•"; color: Theme.textMuted }
+
+                Text {
+                    id: date
+                    color: clockMouse.containsMouse ? Theme.accentText : Theme.textSecondary
+                    font.pixelSize: Theme.pixelSize
+                    font.family: Theme.textFont
+                }
+            }
+
+            MouseArea {
+                id: clockMouse
+                anchors.fill: parent
+                anchors.margins: -6
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: pill.openCalendar()
+            }
+        }
+
         Text { text: "•"; color: Theme.textMuted; visible: pill.media.label !== "" }
 
         Item {

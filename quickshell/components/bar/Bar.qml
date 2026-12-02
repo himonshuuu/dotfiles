@@ -28,6 +28,7 @@ PanelWindow {
     property var toggleNotif: function() {}
     property var openPowerMenu: function() {}
     property var openQuickSettings: function() {}
+    property var toggleCalendar: function() {}
 
     // The hairline is the only edge the panel needs.
     Rectangle {
@@ -65,6 +66,7 @@ PanelWindow {
         anchors.horizontalCenter: parent.horizontalCenter
         anchors.verticalCenter: parent.verticalCenter
         media: win.media
+        openCalendar: win.toggleCalendar
     }
 
     Controls {

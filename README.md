@@ -28,9 +28,10 @@ qs ipc call <target> <function>
 ```
 
 Targets: `notifcenter`, `notifviewer`, `launcher`, `powermenu`, `quicksettings`,
-`wallpaper`, `screenshot`, `bluetooth`, `network`, `polkit`, `session`.
+`calendar`, `wallpaper`, `screenshot`, `bluetooth`, `network`, `polkit`, `session`.
 
-Quick settings opens with `SUPER + S`. The Wi-Fi section talks to `iwd` over
+Quick settings opens with `SUPER + S`; click the clock/date in the bar for the
+calendar. The Wi-Fi section talks to `iwd` over
 D-Bus through `quickshell/scripts/iwd_bridge.py`, so it needs `iwd`,
 `python-dbus`, and `python-gobject` rather than NetworkManager.
 

@@ -28,6 +28,8 @@ PanelWindow {
     property int page: 0
     property bool keyboardActive: false
 
+    signal opened()
+
     readonly property var results: catalog.results
     readonly property int columns: 7
     readonly property int rowsPerPage: 5
@@ -52,6 +54,7 @@ PanelWindow {
         win.keyboardActive = false
         input.text = ""
         win.isOpen = true
+        win.opened()
         Qt.callLater(function() { input.forceActiveFocus() })
     }
 

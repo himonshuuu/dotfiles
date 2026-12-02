@@ -34,6 +34,8 @@ PanelWindow {
     property bool isOpen: false
     property string expanded: ""
 
+    signal opened()
+
     IpcHandler {
         target: "quicksettings"
         function toggle(): void { win.toggle() }
@@ -55,6 +57,7 @@ PanelWindow {
             win.expanded = section;
         win.isOpen = true;
         win.syncActive();
+        win.opened();
         Qt.callLater(function() { keys.forceActiveFocus() });
     }
 
