@@ -14,6 +14,8 @@ hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("qs ipc call quicksettings toggle"))
 hl.bind(mainMod .. " + slash", hl.dsp.exec_cmd("qs ipc call cheatsheet toggle"))
 -- Window overview
 hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("qs ipc call overview toggle"))
+-- Clipboard history (needs cliphist)
+hl.bind(mainMod .. " + V", hl.dsp.exec_cmd("qs ipc call clipboard toggle"))
 hl.bind(mainMod .. " + W", hl.dsp.window.float({ action = "toggle" }))
 -- Tag the focused window as "private" (hidden from screen share, see windowrules.lua)
 hl.bind(mainMod .. " + G", function()

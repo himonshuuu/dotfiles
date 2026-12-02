@@ -11,6 +11,7 @@ var groups = [
             { keys: "SUPER + N", label: "Notifications" },
             { keys: "SUPER + M", label: "Power menu" },
             { keys: "SUPER + O", label: "Window overview" },
+            { keys: "SUPER + V", label: "Clipboard history" },
             { keys: "SUPER + /", label: "Keyboard shortcuts" }
         ]
     },

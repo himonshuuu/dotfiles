@@ -33,6 +33,8 @@ PanelWindow {
     required property var profiles
     required property var updates
     required property var recorder
+    required property var audio
+    required property var monitors
 
     property var openNotifs: function() {}
     property var openPowerMenu: function() {}
@@ -401,6 +403,209 @@ PanelWindow {
                 }
             }
 
+            // ------------------------------------------------- audio route
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                visible: win.audio.sinks.length > 0
+
+                Text {
+                    text: "Out"
+                    Layout.preferredWidth: 24
+                    color: Theme.textMuted
+                    font.family: Theme.textFont
+                    font.pixelSize: 9
+                }
+
+                Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 5
+                    color: outPrevHover.hovered ? Theme.bgItemHover : "transparent"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "‹"
+                        color: Theme.textMuted
+                        font.family: Theme.textFont
+                        font.pixelSize: 14
+                    }
+
+                    HoverHandler { id: outPrevHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.audio.cycleSink(-1)
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: win.audio.sinkLabel
+                    color: Theme.textSecondary
+                    font.family: Theme.textFont
+                    font.pixelSize: 10
+                    elide: Text.ElideRight
+                }
+
+                Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 5
+                    color: outNextHover.hovered ? Theme.bgItemHover : "transparent"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "›"
+                        color: Theme.textMuted
+                        font.family: Theme.textFont
+                        font.pixelSize: 14
+                    }
+
+                    HoverHandler { id: outNextHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.audio.cycleSink(1)
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 6
+                visible: win.audio.sources.length > 0
+
+                Text {
+                    text: "In"
+                    Layout.preferredWidth: 24
+                    color: Theme.textMuted
+                    font.family: Theme.textFont
+                    font.pixelSize: 9
+                }
+
+                Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 5
+                    color: inPrevHover.hovered ? Theme.bgItemHover : "transparent"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "‹"
+                        color: Theme.textMuted
+                        font.family: Theme.textFont
+                        font.pixelSize: 14
+                    }
+
+                    HoverHandler { id: inPrevHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.audio.cycleSource(-1)
+                    }
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: win.audio.sourceLabel
+                    color: Theme.textSecondary
+                    font.family: Theme.textFont
+                    font.pixelSize: 10
+                    elide: Text.ElideRight
+                }
+
+                Rectangle {
+                    width: 20
+                    height: 20
+                    radius: 5
+                    color: inNextHover.hovered ? Theme.bgItemHover : "transparent"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "›"
+                        color: Theme.textMuted
+                        font.family: Theme.textFont
+                        font.pixelSize: 14
+                    }
+
+                    HoverHandler { id: inNextHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.audio.cycleSource(1)
+                    }
+                }
+            }
+
+            // ------------------------------------------------- app volumes
+            RowLayout {
+                Layout.fillWidth: true
+                visible: win.audio.streams.length > 0
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "Apps"
+                    color: Theme.textMuted
+                    font.family: Theme.textFont
+                    font.pixelSize: 9
+                }
+
+                Text {
+                    text: win.audio.streams.length
+                    color: Theme.textMuted
+                    font.family: Theme.textFont
+                    font.pixelSize: 9
+                }
+            }
+
+            Repeater {
+                model: win.audio.streams.slice(0, 3)
+
+                RowLayout {
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Text {
+                        Layout.preferredWidth: 78
+                        text: win.audio.streamLabel(modelData)
+                        color: modelData.audio && modelData.audio.muted
+                            ? Theme.textMuted : Theme.textSecondary
+                        font.family: Theme.textFont
+                        font.pixelSize: 9
+                        elide: Text.ElideRight
+
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.audio.toggleStreamMute(modelData)
+                        }
+                    }
+
+                    QsSlider {
+                        Layout.fillWidth: true
+                        value: modelData.audio ? modelData.audio.volume : 0
+                        fillColor: modelData.audio && modelData.audio.muted
+                            ? Theme.textMuted : Theme.accent
+                        onMoved: function(value) {
+                            win.audio.setStreamVolume(modelData, value)
+                        }
+                    }
+
+                    Text {
+                        Layout.preferredWidth: 34
+                        horizontalAlignment: Text.AlignRight
+                        text: Math.round((modelData.audio
+                            ? modelData.audio.volume : 0) * 100) + "%"
+                        color: Theme.textMuted
+                        font.family: Theme.textFont
+                        font.pixelSize: 9
+                    }
+                }
+            }
+
             RowLayout {
                 Layout.fillWidth: true
                 spacing: 12
@@ -526,6 +731,163 @@ PanelWindow {
                             anchors.fill: parent
                             cursorShape: Qt.PointingHandCursor
                             onClicked: if (win.updates) win.updates.openUpdater()
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+                visible: win.battery.ready
+
+                Text {
+                    text: "Battery"
+                    color: Theme.textMuted
+                    font.family: Theme.textFont
+                    font.pixelSize: 9
+                }
+
+                Text {
+                    Layout.fillWidth: true
+                    text: win.battery.timeText
+                    color: Theme.textSecondary
+                    font.family: Theme.textFont
+                    font.pixelSize: 9
+                    elide: Text.ElideRight
+                }
+
+                Text {
+                    visible: win.battery.health >= 0
+                    text: win.battery.health + "% health"
+                    color: Theme.textMuted
+                    font.family: Theme.textFont
+                    font.pixelSize: 9
+                }
+
+                Rectangle {
+                    visible: win.battery.chargeLimit >= 0
+                    width: 70
+                    height: 22
+                    radius: 5
+                    color: limitHover.hovered ? Theme.bgItemHover : Theme.bgItem
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "Limit " + win.battery.chargeLimit + "%"
+                        color: Theme.textSecondary
+                        font.family: Theme.textFont
+                        font.pixelSize: 9
+                    }
+
+                    HoverHandler { id: limitHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: {
+                            const current = win.battery.chargeLimit;
+                            const next = current >= 100 ? 60
+                                : (current < 80 ? 80 : 100);
+                            win.battery.setChargeLimit(next);
+                        }
+                    }
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                visible: win.monitors.monitors.length > 0
+
+                Text {
+                    Layout.fillWidth: true
+                    text: "Displays"
+                    color: Theme.textMuted
+                    font.family: Theme.textFont
+                    font.pixelSize: 9
+                }
+            }
+
+            Repeater {
+                model: win.monitors.monitors
+
+                RowLayout {
+                    required property var modelData
+
+                    Layout.fillWidth: true
+                    spacing: 6
+
+                    Text {
+                        Layout.preferredWidth: 64
+                        text: modelData.name
+                        color: Theme.textSecondary
+                        font.family: Theme.textFont
+                        font.pixelSize: 9
+                        elide: Text.ElideRight
+                    }
+
+                    Rectangle {
+                        width: 58
+                        height: 22
+                        radius: 5
+                        color: hzHover.hovered ? Theme.bgItemHover : Theme.bgItem
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: win.monitors.hz(modelData)
+                            color: Theme.textSecondary
+                            font.family: Theme.textFont
+                            font.pixelSize: 9
+                        }
+
+                        HoverHandler { id: hzHover }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.monitors.cycleRefresh(modelData)
+                        }
+                    }
+
+                    Rectangle {
+                        width: 38
+                        height: 22
+                        radius: 5
+                        color: scaleHover.hovered ? Theme.bgItemHover : Theme.bgItem
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: win.monitors.scaleText(modelData)
+                            color: Theme.textSecondary
+                            font.family: Theme.textFont
+                            font.pixelSize: 9
+                        }
+
+                        HoverHandler { id: scaleHover }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.monitors.cycleScale(modelData)
+                        }
+                    }
+
+                    Rectangle {
+                        width: 22
+                        height: 22
+                        radius: 5
+                        color: resetHover.hovered ? Theme.bgItemHover : "transparent"
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "↺"
+                            color: Theme.textMuted
+                            font.family: Theme.textFont
+                            font.pixelSize: 12
+                        }
+
+                        HoverHandler { id: resetHover }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: win.monitors.resetLayout(modelData)
                         }
                     }
                 }

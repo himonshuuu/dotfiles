@@ -7,6 +7,7 @@ import "services/apps" as Apps
 import "services/media" as Media
 import "services/network" as Network
 import "services/calendar" as CalendarService
+import "services/clipboard" as ClipboardService
 import "services/activity" as Activity
 import "services/audio" as Audio
 import "services/display" as Display
@@ -28,6 +29,7 @@ import "components/quicksettings" as QuickSettings
 import "components/calendar" as CalendarUi
 import "components/cheatsheet" as CheatsheetUi
 import "components/overview" as OverviewUi
+import "components/clipboard" as ClipboardUi
 import "components/polkit" as PolkitUi
 
 ShellRoot {
@@ -42,16 +44,20 @@ ShellRoot {
     Network.Network { id: netService }
     Network.Wifi { id: wifiService }
     CalendarService.Events { id: calendarEvents }
+    ClipboardService.Clipboard { id: clipboardService }
     Activity.Activity { id: activityService }
     Apps.Running { id: appsService }
     Apps.Catalog { id: catalogService }
+    Apps.Files { id: filesService }
     Switcher.Switcher { id: switcherService; apps: appsService }
 
     // qs ipc call switcher <open|next|prev|confirm|cancel|info>
     Switcher.Ipc { sw: switcherService }
     Audio.Volume { id: volumeService }
+    Audio.Devices { id: audioDevicesService }
     Display.Brightness { id: brightnessService }
     Display.NightLight { id: nightLightService }
+    Display.Monitors { id: monitorsService }
 
     NotifService.NotificationCenter { id: notifCenter }
 
@@ -109,6 +115,12 @@ ShellRoot {
             Screenshot.RegionPicker {
                 screen: v.modelData
                 shutter: shutterService
+            }
+
+            // same drag overlay, but the selection starts a recording
+            Screenshot.RegionPicker {
+                screen: v.modelData
+                shutter: recorderService
             }
 
             Notifications.NotifViewer {
@@ -186,6 +198,8 @@ ShellRoot {
                 profiles: profilesService
                 updates: updatesService
                 recorder: recorderService
+                audio: audioDevicesService
+                monitors: monitorsService
                 openNotifs: function() { notifViewer.isOpen = true }
                 openPowerMenu: function() { powerMenu.open() }
                 onOpened: {
@@ -193,6 +207,7 @@ ShellRoot {
                     launcherPopup.close();
                     cheatsheetPopup.close();
                     overviewPopup.close();
+                    clipboardPopup.close();
                 }
             }
 
@@ -206,6 +221,7 @@ ShellRoot {
                     launcherPopup.close();
                     cheatsheetPopup.close();
                     overviewPopup.close();
+                    clipboardPopup.close();
                 }
             }
 
@@ -220,11 +236,13 @@ ShellRoot {
                 id: launcherPopup
                 screen: v.modelData
                 catalog: catalogService
+                files: filesService
                 onOpened: {
                     quickSettings.close();
                     calendarPopup.close();
                     cheatsheetPopup.close();
                     overviewPopup.close();
+                    clipboardPopup.close();
                 }
             }
 
@@ -237,6 +255,7 @@ ShellRoot {
                     calendarPopup.close();
                     launcherPopup.close();
                     overviewPopup.close();
+                    clipboardPopup.close();
                 }
             }
 
@@ -250,6 +269,21 @@ ShellRoot {
                     calendarPopup.close();
                     launcherPopup.close();
                     cheatsheetPopup.close();
+                    clipboardPopup.close();
+                }
+            }
+
+            // qs ipc call clipboard <toggle|open|hide|info>
+            ClipboardUi.ClipboardPopup {
+                id: clipboardPopup
+                screen: v.modelData
+                clipboard: clipboardService
+                onOpened: {
+                    quickSettings.close();
+                    calendarPopup.close();
+                    launcherPopup.close();
+                    cheatsheetPopup.close();
+                    overviewPopup.close();
                 }
             }
 

@@ -22,6 +22,8 @@ PanelWindow {
 
     // services/apps/Catalog - gives us results + launch()
     required property var catalog
+    // services/apps/Files - debounced file search
+    required property var files
 
     property bool isOpen: false
     property int selected: 0
@@ -34,6 +36,11 @@ PanelWindow {
     readonly property bool calcMode: input.text.charAt(0) === "="
     readonly property string calcResult: win.calculate(input.text.slice(1))
     readonly property bool calcValid: win.calcMode && win.calcResult !== ""
+    readonly property bool showRecents: input.text === ""
+        && catalog.recents.length > 0
+    readonly property bool showFiles: input.text.trim().length >= 2
+        && !win.calcMode && files.results.length > 0
+    readonly property bool showTop: win.showRecents || win.showFiles
     readonly property int columns: 7
     readonly property int rowsPerPage: 5
     readonly property int pageSize: columns * rowsPerPage
@@ -56,6 +63,7 @@ PanelWindow {
         win.selected = 0
         win.page = 0
         win.keyboardActive = false
+        win.files.clear()
         input.text = ""
         win.isOpen = true
         win.opened()
@@ -148,6 +156,12 @@ PanelWindow {
         if (query === "") return
         Quickshell.execDetached(["xdg-open",
             "https://duckduckgo.com/?q=" + encodeURIComponent(query)])
+        win.close()
+    }
+
+    function openFile(entry) {
+        if (!entry) return
+        Quickshell.execDetached(["xdg-open", entry.path])
         win.close()
     }
 
@@ -260,6 +274,8 @@ PanelWindow {
 
                     onTextChanged: {
                         win.catalog.query = text
+                        if (text.charAt(0) === "=") win.files.clear()
+                        else win.files.search(text)
                         win.selected = 0
                         win.page = 0
                         win.keyboardActive = false
@@ -321,11 +337,157 @@ PanelWindow {
         }
     }
 
+    // --------------------------------------------------------- recents/files
+    Item {
+        id: topBar
+        anchors.top: search.bottom
+        anchors.topMargin: 16
+        anchors.horizontalCenter: parent.horizontalCenter
+        width: Math.min(parent.width - 120, 1040)
+        height: win.showRecents ? 56
+            : (win.showFiles ? 18 + Math.min(win.files.results.length, 4) * 26 : 0)
+        visible: win.showTop
+
+        Row {
+            anchors.centerIn: parent
+            spacing: 8
+            visible: win.showRecents
+
+            Repeater {
+                model: win.showRecents ? win.catalog.recents : []
+
+                delegate: Rectangle {
+                    id: recent
+                    required property var modelData
+
+                    width: 120
+                    height: 56
+                    radius: 8
+                    color: recentHover.hovered ? Theme.bgItemHover : Theme.bgItem
+
+                    Column {
+                        anchors.centerIn: parent
+                        spacing: 3
+
+                        Item {
+                            width: 108
+                            height: 24
+
+                            Image {
+                                id: recentIcon
+                                anchors.centerIn: parent
+                                width: 24
+                                height: 24
+                                source: recent.modelData.icon
+                                    ? Quickshell.iconPath(recent.modelData.icon, true) : ""
+                                fillMode: Image.PreserveAspectFit
+                                asynchronous: true
+                            }
+
+                            Text {
+                                anchors.centerIn: parent
+                                visible: recentIcon.status !== Image.Ready
+                                text: (recent.modelData.name || "?").charAt(0).toUpperCase()
+                                color: Theme.textMuted
+                                font.family: Theme.textFont
+                                font.pixelSize: 12
+                            }
+                        }
+
+                        Text {
+                            width: 108
+                            horizontalAlignment: Text.AlignHCenter
+                            text: recent.modelData.name || "?"
+                            color: Theme.textSecondary
+                            font.family: Theme.textFont
+                            font.pixelSize: 9
+                            elide: Text.ElideRight
+                        }
+                    }
+
+                    HoverHandler { id: recentHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.launch(recent.modelData)
+                    }
+                }
+            }
+        }
+
+        Column {
+            anchors.fill: parent
+            spacing: 2
+            visible: win.showFiles
+
+            Text {
+                width: parent.width
+                text: "Files"
+                color: Theme.textMuted
+                font.family: Theme.textFont
+                font.pixelSize: 9
+            }
+
+            Repeater {
+                model: win.showFiles ? win.files.results.slice(0, 4) : []
+
+                delegate: Rectangle {
+                    id: fileRow
+                    required property var modelData
+
+                    width: parent.width
+                    height: 24
+                    radius: 5
+                    color: fileHover.hovered ? Theme.bgItemHover : "transparent"
+
+                    RowLayout {
+                        anchors.fill: parent
+                        anchors.leftMargin: 6
+                        anchors.rightMargin: 8
+                        spacing: 8
+
+                        Text {
+                            text: "󰈔"
+                            color: Theme.textMuted
+                            font.family: Theme.textFont
+                            font.pixelSize: 12
+                        }
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: fileRow.modelData.name
+                            color: Theme.textPrimary
+                            font.family: Theme.textFont
+                            font.pixelSize: 10
+                            elide: Text.ElideRight
+                        }
+
+                        Text {
+                            Layout.maximumWidth: 260
+                            text: fileRow.modelData.path
+                            color: Theme.textMuted
+                            font.family: Theme.textFont
+                            font.pixelSize: 9
+                            elide: Text.ElideLeft
+                        }
+                    }
+
+                    HoverHandler { id: fileHover }
+                    MouseArea {
+                        anchors.fill: parent
+                        cursorShape: Qt.PointingHandCursor
+                        onClicked: win.openFile(fileRow.modelData)
+                    }
+                }
+            }
+        }
+    }
+
     // ------------------------------------------------------------------- grid
     Item {
         id: gridArea
-        anchors.top: search.bottom
-        anchors.topMargin: 24
+        anchors.top: topBar.visible ? topBar.bottom : search.bottom
+        anchors.topMargin: topBar.visible ? 16 : 24
         anchors.left: parent.left
         anchors.right: parent.right
         anchors.bottom: dots.top

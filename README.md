@@ -29,8 +29,8 @@ qs ipc call <target> <function>
 
 Targets: `notifcenter`, `notifviewer`, `launcher`, `powermenu`, `quicksettings`,
 `calendar`, `caffeine`, `nightlight`, `powerprofile`, `updates`, `recorder`,
-`cheatsheet`, `overview`, `wallpaper`, `screenshot`, `bluetooth`, `network`,
-`polkit`, `session`.
+`cheatsheet`, `overview`, `clipboard`, `battery`, `display`, `audio`,
+`wallpaper`, `screenshot`, `bluetooth`, `network`, `polkit`, `session`.
 
 Quick settings opens with `SUPER + S`; click the clock/date in the bar for the
 calendar; `SUPER + /` opens the keyboard shortcut cheat sheet.
@@ -84,10 +84,27 @@ D-Bus through `quickshell/scripts/iwd_bridge.py`, so it needs `iwd`,
   sudo pacman -S power-profiles-daemon
   sudo systemctl enable --now power-profiles-daemon
   ```
-- **Record** uses `wf-recorder` for video-only full-screen capture (no audio);
-  it saves to `~/Videos`.
+- **Record** uses `wf-recorder`, video only (no audio). The Record tile opens
+  the drag-to-select region overlay; `qs ipc call recorder start` records the
+  whole screen. Files land in `~/Videos`.
+- **Audio** rows cycle output and input devices; the app rows under them are
+  per-stream PipeWire volumes (click an app name to mute it).
+- **Battery** shows time remaining, health, and a `Limit` button that cycles
+  `60/80/100%` through the sysfs charge threshold (pkexec asks for auth).
+- **Displays** lists each monitor with refresh-rate and scale buttons plus a
+  layout reset.
 - **Overview** (`SUPER + O`) shows live window thumbnails; clicking one focuses
   it.
+- **Clipboard** (`SUPER + V`) needs `cliphist`:
+
+  ```sh
+  sudo pacman -S cliphist
+  ```
+
+  The service starts `wl-paste --watch cliphist store` automatically. Images
+  are decoded into `/tmp/qs-clipboard` for previews.
+- **Launcher** shows recent apps when the query is empty and searches files
+  with `find` (depth 4) when you type. The calculator still works with `=`.
 - **Cheatsheet** is curated from `hypr/keybinds.lua` because Hyprland's Lua
   binding metadata exposes dispatcher indices instead of command text.
 
