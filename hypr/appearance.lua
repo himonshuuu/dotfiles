@@ -1,8 +1,8 @@
 -- Appearance (stripped down)
 hl.config({
     general = {
-        gaps_in    = 5,
-        gaps_out   = 10,
+        gaps_in    = 0, -- 5
+        gaps_out   = 0, -- 10
         border_size = 0,
         resize_on_border = false,
         allow_tearing    = false,
@@ -10,7 +10,7 @@ hl.config({
     },
 
     decoration = {
-        rounding = 14,
+        rounding = 0, -- 14
         active_opacity   = 1.0,
         inactive_opacity = 1.0,
         shadow = { enabled = false },
