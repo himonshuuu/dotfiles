@@ -41,19 +41,25 @@ or Google API project.
 
 1. Google Calendar → Settings → select the calendar → **Integrate calendar** →
    copy **Secret address in iCal format**.
-2. Copy the example config and paste the address into it:
+2. If `quickshell/config/calendar.json` does not exist yet, copy the example:
 
    ```sh
    cp quickshell/config/calendar.example.json quickshell/config/calendar.json
    ```
 
-3. Replace the `Personal` URL. The `Holidays` entry points at Google's public
-   holiday feed; change `en.indian` to your country (for example `en.usa` or
-   `en.uk`), or delete that feed.
+3. Put the secret address in the `Personal` feed's `url`. The `Holidays`
+   entry points at Google's public holiday feed; change `en.indian` to your
+   country (for example `en.usa` or `en.uk`), or delete that feed. Add one
+   feed object per Google calendar (work, family, etc.).
+4. Force a sync without waiting for the 15-minute timer:
 
-The panel refreshes every 15 minutes and whenever it is opened. Complex
-recurring events, all-day events, and overrides are expanded by
-`quickshell/scripts/calendar_sync.py`.
+   ```sh
+   qs ipc call calendar refresh
+   ```
+
+   The panel also refreshes whenever it is opened. Complex recurring events,
+   all-day events, and overrides are expanded by
+   `quickshell/scripts/calendar_sync.py`.
 
 `quickshell/config/calendar.json` is gitignored: the secret iCal address is
 effectively a read-only calendar password. The Wi-Fi section talks to `iwd` over

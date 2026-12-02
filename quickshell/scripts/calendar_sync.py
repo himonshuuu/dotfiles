@@ -543,7 +543,8 @@ def main():
         name = str(feed.get("name") or "Calendar")
         url = str(feed.get("url") or "").strip()
         if not url or "REPLACE" in url:
-            errors.append(name + ": no ICS URL configured")
+            # A placeholder feed is intentional while the user is setting up;
+            # only real fetch/parse failures should surface in the UI.
             feed_status.append({"name": name, "ok": False})
             continue
 
@@ -570,7 +571,9 @@ def main():
     if succeeded == 0:
         emit({
             "ok": False,
-            "error": errors[0] if errors else "No calendar could be loaded",
+            "error": (errors[0] if errors else
+                      "No calendar feeds configured. Add your Google "
+                      "Calendar ICS URL to config/calendar.json."),
             "errors": errors,
             "feeds": feed_status,
             "events": [],
