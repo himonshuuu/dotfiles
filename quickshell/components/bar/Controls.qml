@@ -1,15 +1,13 @@
 import QtQuick
-import Quickshell
 import "../../config/theme.js" as Theme
 
-// Right island: status cells then the power button, every cell on the same 20px line.
+// Right status section: status cells then the power button, every cell on the same 20px line.
 Rectangle {
     id: pill
 
     implicitHeight: 30
-    implicitWidth: row.implicitWidth + 20
-    radius: Theme.radiusOuter
-    color: Theme.bg
+    implicitWidth: row.implicitWidth + 8
+    color: "transparent"
 
     required property var battery
     required property var bluetooth
@@ -103,14 +101,12 @@ Rectangle {
             width: pill.cell
             height: pill.cell
 
-            Image {
+            Text {
                 anchors.centerIn: parent
-                width: 14
-                height: 14
-                source: Quickshell.iconPath("bluetooth", true)
-                asynchronous: true
-                fillMode: Image.PreserveAspectFit
-                opacity: btMouse.containsMouse ? 1.0 : 0.75
+                text: "󰂯"
+                color: btMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                font.family: Theme.textFont
+                font.pixelSize: Theme.pixelSize
             }
 
             MouseArea {
@@ -148,23 +144,15 @@ Rectangle {
         }
 
         Item {
-            width: 6
+            width: 4
             height: pill.cell
-
-            Text {
-                anchors.centerIn: parent
-                text: "•"
-                color: Theme.textMuted
-                font.family: Theme.textFont
-                font.pixelSize: Theme.pixelSize
-            }
         }
 
         Rectangle {
             width: pill.cell
             height: pill.cell
             radius: 6
-            color: powerMouse.containsMouse ? Theme.activeBg : Theme.bgItem
+            color: powerMouse.containsMouse ? Theme.activeBg : "transparent"
 
             Text {
                 anchors.centerIn: parent

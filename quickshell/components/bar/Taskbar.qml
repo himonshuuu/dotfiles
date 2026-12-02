@@ -3,14 +3,13 @@ import Quickshell
 import Quickshell.Hyprland
 import "../../config/theme.js" as Theme
 
-// Left island: one group per workspace - every app icon it holds, or its number when empty.
+// Left section: one group per workspace - every app icon it holds, or its number when empty.
 Rectangle {
     id: pill
 
     implicitHeight: 30
-    implicitWidth: row.implicitWidth + 20
-    radius: Theme.radiusOuter
-    color: Theme.bg
+    implicitWidth: row.implicitWidth + 8
+    color: "transparent"
 
     required property var apps
 

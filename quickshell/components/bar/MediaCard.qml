@@ -18,7 +18,7 @@ PanelWindow {
     WlrLayershell.namespace: "mediacard"
     WlrLayershell.exclusiveZone: -1
     WlrLayershell.keyboardFocus: WlrKeyboardFocus.None
-    WlrLayershell.margins.top: 48
+    WlrLayershell.margins.top: 44
     WlrLayershell.margins.right: Math.round((Screen.width - card.width) / 2)
 
     required property var media

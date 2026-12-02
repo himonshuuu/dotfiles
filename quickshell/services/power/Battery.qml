@@ -20,16 +20,16 @@ Item {
         if (!ready) return ""
         if (charging) return "󰂄"              // charging
         const p = percentage
-        if (p >= 100) return "󱟢"               // full
+        if (p >= 100) return "󰁹"               // full
         if (p >= 90) return "󰂂"
-        if (p >= 80) return "󰁁"
+        if (p >= 80) return "󰂁"
         if (p >= 70) return "󰂀"
         if (p >= 60) return "󰁿"
         if (p >= 50) return "󰁾"
         if (p >= 40) return "󰁽"
-        if (p >= 30) return "󰁽"
+        if (p >= 30) return "󰁼"
         if (p >= 20) return "󰁻"
         if (p >= 10) return "󰁺"
-        return "󰂎"                                  // below 10
+        return "󰂃"                                  // below 10
     }
 }

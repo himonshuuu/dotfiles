@@ -1,14 +1,13 @@
 import QtQuick
 import "../../config/theme.js" as Theme
 
-// Mic / speaker / screen-share activity island; each glyph toggles its side.
+// Mic / speaker / screen-share activity cluster; each glyph toggles its side.
 Rectangle {
     id: pill
 
     implicitHeight: 30
-    implicitWidth: row.implicitWidth + 20
-    radius: Theme.radiusOuter
-    color: Theme.bg
+    implicitWidth: row.implicitWidth + 8
+    color: "transparent"
 
     required property var activity
 

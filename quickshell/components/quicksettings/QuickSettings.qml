@@ -41,6 +41,7 @@ PanelWindow {
         function hide(): void { win.close() }
         function wifi(): void { win.open("wifi") }
         function bluetooth(): void { win.open("bluetooth") }
+        function notifications(): void { win.open("notifications") }
         function info(): void {
             console.log("quicksettings open=" + win.isOpen
                 + " section=" + win.expanded
@@ -155,7 +156,7 @@ PanelWindow {
 
         anchors.top: parent.top
         anchors.right: parent.right
-        anchors.topMargin: 52
+        anchors.topMargin: 44
         anchors.rightMargin: 12
         width: 384
         height: Math.min(col.implicitHeight + 32, win.height - 80)

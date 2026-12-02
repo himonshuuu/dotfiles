@@ -1,14 +1,13 @@
 import QtQuick
 import "../../config/theme.js" as Theme
 
-// Center island: clock, date, current media (MPRIS).
+// Center section: clock, date, current media (MPRIS).
 Rectangle {
     id: pill
 
     implicitHeight: 30
-    implicitWidth: row.implicitWidth + 20
-    radius: Theme.radiusOuter
-    color: Theme.bg
+    implicitWidth: row.implicitWidth + 8
+    color: "transparent"
 
     required property var media
 
@@ -27,7 +26,7 @@ Rectangle {
 
         Text { id: clock; color: Theme.textPrimary; font.pixelSize: Theme.pixelSize; font.family: Theme.textFont }
         Text { text: "•"; color: Theme.textMuted }
-        Text { id: date; color: Theme.textPrimary; font.pixelSize: Theme.pixelSize; font.family: Theme.textFont }
+        Text { id: date; color: Theme.textSecondary; font.pixelSize: Theme.pixelSize; font.family: Theme.textFont }
         Text { text: "•"; color: Theme.textMuted; visible: pill.media.label !== "" }
 
         Item {
@@ -50,7 +49,7 @@ Rectangle {
                     text: pill.media.label
                     color: Theme.textPrimary; font.family: Theme.textFont; font.pixelSize: Theme.pixelSize
                     elide: Text.ElideRight
-                    width: Math.min(implicitWidth, 340)
+                    width: Math.min(implicitWidth, 260)
                 }
             }
 

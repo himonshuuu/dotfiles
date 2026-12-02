@@ -1,14 +1,13 @@
 import QtQuick
 import "../../config/theme.js" as Theme
 
-// Realtime throughput island.
+// Realtime throughput cluster.
 Rectangle {
     id: pill
 
     implicitHeight: 30
-    implicitWidth: row.implicitWidth + 20
-    radius: Theme.radiusOuter
-    color: Theme.bg
+    implicitWidth: row.implicitWidth + 8
+    color: "transparent"
 
     required property var net
 
@@ -44,7 +43,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: valueRef.implicitWidth
             text: pill.rate(pill.net.rxRate)
-            color: Theme.textPrimary
+            color: pill.net.rxRate > 0 ? Theme.textPrimary : Theme.textMuted
             font.family: Theme.textFont
             font.pixelSize: Theme.pixelSize
         }
@@ -62,7 +61,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             width: valueRef.implicitWidth
             text: pill.rate(pill.net.txRate)
-            color: Theme.textPrimary
+            color: pill.net.txRate > 0 ? Theme.textPrimary : Theme.textMuted
             font.family: Theme.textFont
             font.pixelSize: Theme.pixelSize
         }

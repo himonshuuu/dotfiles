@@ -1,18 +1,21 @@
 import QtQuick
 import Quickshell
 import Quickshell.Wayland
+import "../../config/theme.js" as Theme
 
-// One layer surface, three islands: taskbar, clock + player, controls.
+// One continuous GNOME-style panel: taskbar on the left, clock and player in
+// the centre, status area on the right. The taskbar is unchanged; it simply
+// lives inside the panel instead of floating on its own island.
 PanelWindow {
     id: win
 
     anchors { top: true; left: true; right: true }
-    implicitHeight: 42
-    color: "transparent"
+    implicitHeight: 36
+    color: Theme.bg
 
     WlrLayershell.layer: WlrLayer.Top
     WlrLayershell.exclusiveZone: 36
-    WlrLayershell.namespace: "island"
+    WlrLayershell.namespace: "gnome-bar"
 
     // required so they are set before any binding below is evaluated
     required property var apps      // services/apps/Running.qml
@@ -26,45 +29,49 @@ PanelWindow {
     property var openPowerMenu: function() {}
     property var openQuickSettings: function() {}
 
+    // The hairline is the only edge the panel needs.
+    Rectangle {
+        anchors.left: parent.left
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        height: 1
+        color: Theme.border
+    }
+
     Taskbar {
         id: taskbar
         anchors.left: parent.left
-        anchors.top: parent.top
-        anchors.leftMargin: 8
-        anchors.topMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.leftMargin: 12
         apps: win.apps
     }
 
     Indicators {
-        anchors.left: taskbar.right
-        anchors.leftMargin: 8
-        anchors.top: parent.top
-        anchors.topMargin: 6
+        id: indicators
+        anchors.right: controls.left
+        anchors.rightMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
         activity: win.activity
     }
 
     Speed {
-        id: speed
-        anchors.right: controls.left
-        anchors.rightMargin: 8
-        anchors.top: parent.top
-        anchors.topMargin: 6
+        anchors.right: indicators.left
+        anchors.rightMargin: 10
+        anchors.verticalCenter: parent.verticalCenter
         net: win.net
     }
 
     Center {
         anchors.horizontalCenter: parent.horizontalCenter
-        anchors.top: parent.top
-        anchors.topMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
         media: win.media
     }
 
     Controls {
         id: controls
         anchors.right: parent.right
-        anchors.top: parent.top
-        anchors.rightMargin: 8
-        anchors.topMargin: 6
+        anchors.verticalCenter: parent.verticalCenter
+        anchors.rightMargin: 12
         battery: win.battery
         bluetooth: win.bluetooth
         wifi: win.wifi
