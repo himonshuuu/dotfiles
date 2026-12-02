@@ -5,7 +5,7 @@ Arch Linux + Hyprland (Lua) with a Quickshell island bar.
 | folder | what |
 |---|---|
 | `hypr/` | monitors, appearance, input, keybinds, autostart, window rules |
-| `quickshell/` | bar, OSD, notifications, launcher, power menu, lock screen, wallpaper, screenshot, quick settings (Wi-Fi, Bluetooth, volume, brightness), polkit agent |
+| `quickshell/` | GNOME-style top bar, OSD, notifications, app-grid launcher, power menu, lock screen, wallpaper, screenshot, quick settings (Wi-Fi, Bluetooth, volume, brightness), polkit agent |
 | `kitty/` | terminal |
 
 ## Install
