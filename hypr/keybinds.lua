@@ -8,6 +8,8 @@ hl.bind(mainMod .. " + E", hl.dsp.exec_cmd(fileManager))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("qs ipc call launcher toggle"))
 -- Power menu (Quickshell) - lock / log out / restart / shut down
 hl.bind(mainMod .. " + M", hl.dsp.exec_cmd("qs ipc call powermenu toggle"))
+-- Quick settings (Quickshell) - Wi-Fi, Bluetooth, volume, brightness
+hl.bind(mainMod .. " + S", hl.dsp.exec_cmd("qs ipc call quicksettings toggle"))
 hl.bind(mainMod .. " + W", hl.dsp.window.float({ action = "toggle" }))
 -- Tag the focused window as "private" (hidden from screen share, see windowrules.lua)
 hl.bind(mainMod .. " + G", function()

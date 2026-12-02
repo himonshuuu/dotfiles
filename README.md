@@ -5,7 +5,7 @@ Arch Linux + Hyprland (Lua) with a Quickshell island bar.
 | folder | what |
 |---|---|
 | `hypr/` | monitors, appearance, input, keybinds, autostart, window rules |
-| `quickshell/` | bar, OSD, notifications, launcher, power menu, lock screen, wallpaper, screenshot, bluetooth, polkit agent |
+| `quickshell/` | bar, OSD, notifications, launcher, power menu, lock screen, wallpaper, screenshot, quick settings (Wi-Fi, Bluetooth, volume, brightness), polkit agent |
 | `kitty/` | terminal |
 
 ## Install
@@ -27,8 +27,12 @@ anything already there to `<name>.bak.<timestamp>`. It is safe to re-run.
 qs ipc call <target> <function>
 ```
 
-Targets: `notifcenter`, `notifviewer`, `launcher`, `powermenu`, `wallpaper`,
-`screenshot`, `bluetooth`, `polkit`, `session`.
+Targets: `notifcenter`, `notifviewer`, `launcher`, `powermenu`, `quicksettings`,
+`wallpaper`, `screenshot`, `bluetooth`, `network`, `polkit`, `session`.
+
+Quick settings opens with `SUPER + S`. The Wi-Fi section talks to `iwd` over
+D-Bus through `quickshell/scripts/iwd_bridge.py`, so it needs `iwd`,
+`python-dbus`, and `python-gobject` rather than NetworkManager.
 
 ## Boot
 

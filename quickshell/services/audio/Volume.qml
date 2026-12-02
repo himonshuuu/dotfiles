@@ -22,6 +22,26 @@ Item {
         objects: [Pipewire.defaultAudioSink].filter(n => n !== null && n !== undefined)
     }
 
+    // Mirror the move immediately so the slider follows the pointer. Updating
+    // _pct first also keeps the Pipewire echo from firing a duplicate OSD.
+    function setLevel(level) {
+        const a = root.sink;
+        if (!a) return;
+
+        const next = Math.max(0, Math.min(1, level));
+        root.level = next;
+        root.muted = false;
+        root._pct = Math.round(next * 100);
+
+        a.volume = next;
+        if (a.muted) a.muted = false;
+    }
+
+    function toggleMute() {
+        const a = root.sink;
+        if (a) a.muted = !a.muted;
+    }
+
     function sync() {
         const a = root.sink;
         if (!a) return;

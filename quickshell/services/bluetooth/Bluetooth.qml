@@ -7,7 +7,7 @@ Item {
     id: root
     visible: false
 
-    property bool open: false        // panel visibility - drives the component
+    property bool active: false       // the device list is on screen
     property var list: []            // devices, sorted for display
     property string fingerprint: ""
 
@@ -25,15 +25,14 @@ Item {
         return ""
     }
 
-    // ---------------------------------------------------------------- panel
-    function togglePanel() { root.open ? root.closePanel() : root.openPanel() }
-
-    function openPanel() {
-        root.open = true;
-        root.refresh();   // no point waiting a tick for the first list
+    // Opening the list starts discovery, closing it releases the radio.
+    function setActive(value) {
+        if (root.active === value) return;
+        root.active = value;
+        if (!root.adapter) return;
+        root.adapter.discovering = value;
+        if (value) root.refresh();
     }
-
-    function closePanel() { root.open = false }
 
     // -------------------------------------------------------------- adapter
     function setPowered(v) { if (adapter) adapter.enabled = v }
@@ -81,10 +80,10 @@ Item {
         root.list = next;
     }
 
-    // membership and order only matter while the panel is on screen
+    // membership and order only matter while the device list is on screen
     Timer {
         interval: 1000
-        running: root.open
+        running: root.active
         repeat: true
         onTriggered: root.refresh()
     }

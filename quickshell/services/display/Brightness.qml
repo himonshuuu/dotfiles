@@ -1,4 +1,5 @@
 import QtQuick
+import Quickshell
 import Quickshell.Io
 
 // Backlight brightness read from sysfs. sysfs has no inotify, so the file is
@@ -7,8 +8,31 @@ Item {
     id: root
 
     property int percentage: -1
+    property int pending: -1
+    property real holdUntil: 0
 
     signal changed(int pct)
+
+    // Slider writes are coalesced so a drag doesn't spawn one process per pixel.
+    // The value is mirrored locally first, so the UI never snaps back while
+    // brightnessctl is still landing.
+    function setPercentage(pct) {
+        const next = Math.max(1, Math.min(100, Math.round(pct)));
+        root.percentage = next;
+        root.pending = next;
+        root.holdUntil = Date.now() + 250;
+        if (!applyTimer.running) applyTimer.start();
+    }
+
+    Timer {
+        id: applyTimer
+        interval: 30
+        onTriggered: {
+            if (root.pending < 0) return;
+            Quickshell.execDetached(["brightnessctl", "-q", "set", root.pending + "%"]);
+            root.pending = -1;
+        }
+    }
 
     FileView {
         id: cur
@@ -26,6 +50,10 @@ Item {
     }
 
     function tick() {
+        // A poll can land between coalesced writes; keep the optimistic value
+        // instead of snapping the slider back for one frame.
+        if (Date.now() < root.holdUntil) return;
+
         const b = parseInt(cur.text());
         const m = parseInt(max.text());
         if (!isFinite(b) || !isFinite(m) || m <= 0) return;

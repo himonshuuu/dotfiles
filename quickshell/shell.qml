@@ -23,7 +23,7 @@ import "components/powermenu" as PowerMenu
 import "components/lockscreen" as LockScreen
 import "components/wallpaper" as Wallpaper
 import "components/screenshot" as Screenshot
-import "components/bluetooth" as Bluetooth
+import "components/quicksettings" as QuickSettings
 import "components/polkit" as PolkitUi
 
 ShellRoot {
@@ -33,6 +33,7 @@ ShellRoot {
     Power.Session { id: sessionService }
     Media.Player { id: mediaService }
     Network.Network { id: netService }
+    Network.Wifi { id: wifiService }
     Activity.Activity { id: activityService }
     Apps.Running { id: appsService }
     Apps.Catalog { id: catalogService }
@@ -63,11 +64,11 @@ ShellRoot {
     // bluetooth adapter + devices - replaces blueman-manager
     BluetoothService.Bluetooth { id: bluetoothService }
 
-    // qs ipc call bluetooth <toggle|open|hide|info>
+    // qs ipc call bluetooth info
     BluetoothService.Ipc { bt: bluetoothService }
 
     // qs ipc call network <info>
-    Network.Ipc { net: netService }
+    Network.Ipc { net: netService; wifi: wifiService }
 
     // qs ipc call activity <info>
     Activity.Ipc { activity: activityService }
@@ -80,7 +81,7 @@ ShellRoot {
 
     // one lock surface per output, owned at the shell root rather than per
     // screen - the session-lock protocol already covers every monitor
-    LockScreen.LockScreen { session: sessionService }
+    // LockScreen.LockScreen { session: sessionService }
 
     Variants {
         model: Quickshell.screens
@@ -114,14 +115,16 @@ ShellRoot {
 
             Bar.Bar {
                 screen: v.modelData
-                toggleNotif: function() { notifViewer.isOpen = !notifViewer.isOpen }
+                toggleNotif: function() { quickSettings.open("notifications") }
                 openPowerMenu: function() { powerMenu.open() }
                 apps: appsService
                 media: mediaService
                 battery: batteryService
                 bluetooth: bluetoothService
+                wifi: wifiService
                 net: netService
                 activity: activityService
+                openQuickSettings: function(section) { quickSettings.open(section) }
             }
 
             // hover card over the center player
@@ -136,10 +139,18 @@ ShellRoot {
                 brightness: brightnessService
             }
 
-            // qs ipc call bluetooth <toggle|open|hide>
-            Bluetooth.BluetoothPanel {
+            // qs ipc call quicksettings <toggle|open|hide|wifi|bluetooth>
+            QuickSettings.QuickSettings {
+                id: quickSettings
                 screen: v.modelData
+                wifi: wifiService
                 bt: bluetoothService
+                volume: volumeService
+                brightness: brightnessService
+                battery: batteryService
+                center: notifCenter
+                openNotifs: function() { notifViewer.isOpen = true }
+                openPowerMenu: function() { powerMenu.open() }
             }
 
             // pkexec / anything else that asks polkitd for privileges

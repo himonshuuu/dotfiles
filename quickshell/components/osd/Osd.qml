@@ -83,7 +83,7 @@ PanelWindow {
 
             Text {
                 text: osd.kind === "volume"
-                    ? (osd.muted ? "󰝟" : (osd.level > 0.66 ? "󰕾" : (osd.level > 0.33 ? "󰝚" : "󰉦")))
+                    ? (osd.muted ? "󰝟" : (osd.level > 0.66 ? "󰕾" : (osd.level > 0.33 ? "󰖀" : "󰕿")))
                     : "󰃠"
                 color: (osd.kind === "volume" && osd.muted) ? Theme.textMuted : Theme.accent
                 font.family: Theme.textFont

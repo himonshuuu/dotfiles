@@ -17,7 +17,7 @@ hl.window_rule({
 -- WhatsApp Web is hidden from screen sharing
 hl.window_rule({
     name  = "whatsapp-no-screenshare",
-    match = { title = "^.*WhatsApp.*$" },
+   -- match = { title = "^.*WhatsApp.*$" },
     no_screen_share = true,
 })
 

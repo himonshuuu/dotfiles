@@ -84,7 +84,7 @@ PanelWindow {
                     width: clearAllText.implicitWidth + 16
                     height: 22
                     radius: 6
-                    color: clearAllMouse.containsMouse ? Theme.bgItem : Theme.bgItemHover
+                    color: clearAllMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem
 
                     Text {
                         id: clearAllText
@@ -107,7 +107,7 @@ PanelWindow {
                     width: 22
                     height: 22
                     radius: 6
-                    color: closeMouse.containsMouse ? Theme.bgItem : Theme.bgItemHover
+                    color: closeMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem
 
                     Text {
                         anchors.centerIn: parent

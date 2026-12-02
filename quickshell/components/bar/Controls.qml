@@ -13,10 +13,30 @@ Rectangle {
 
     required property var battery
     required property var bluetooth
+    required property var wifi
+    required property var net       // services/network/Network.qml
     property var toggleNotif: function() {}
     property var openPowerMenu: function() {}
+    property var openQuickSettings: function() {}
 
     readonly property int cell: 20
+
+    function networkGlyph() {
+        if (pill.net.primaryKind === "tether") return "󰕓";
+        if (pill.net.primaryKind === "eth") return "󰈀";
+        return pill.wifiGlyph();
+    }
+
+    function networkLabel() {
+        if (pill.net.primaryKind === "tether") return "USB";
+        if (pill.net.primaryKind === "eth") return "Ethernet";
+        return pill.wifi.connectedName;
+    }
+
+    function wifiGlyph() {
+        if (!pill.wifi.available || !pill.wifi.enabled) return "󰖪";
+        return "󰖩";
+    }
 
     Row {
         id: row
@@ -44,40 +64,61 @@ Rectangle {
         }
 
         Item {
-            width: btRow.implicitWidth
+            width: wifiRow.implicitWidth
             height: pill.cell
 
             Row {
-                id: btRow
+                id: wifiRow
                 anchors.centerIn: parent
                 spacing: 4
 
-                Image {
+                Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    width: 14
-                    height: 14
-                    source: Quickshell.iconPath("bluetooth", true)
-                    asynchronous: true
-                    fillMode: Image.PreserveAspectFit
-                    opacity: btMouse.containsMouse ? 1.0 : 0.75
+                    text: pill.networkGlyph()
+                    color: wifiMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                    font.family: Theme.textFont
+                    font.pixelSize: Theme.pixelSize
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
-                    visible: pill.bluetooth.connectedName !== ""
-                    text: pill.bluetooth.connectedName
-                    color: btMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                    visible: pill.networkLabel() !== ""
+                    text: pill.networkLabel()
+                    color: wifiMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
                     font.family: Theme.textFont
                     font.pixelSize: Theme.pixelSize
                     elide: Text.ElideRight
-                    width: Math.min(implicitWidth, 120)
+                    width: Math.min(implicitWidth, 100)
                 }
             }
+            MouseArea {
+                id: wifiMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                cursorShape: Qt.PointingHandCursor
+                onClicked: pill.openQuickSettings("wifi")
+            }
+        }
+
+        Item {
+            width: pill.cell
+            height: pill.cell
+
+            Image {
+                anchors.centerIn: parent
+                width: 14
+                height: 14
+                source: Quickshell.iconPath("bluetooth", true)
+                asynchronous: true
+                fillMode: Image.PreserveAspectFit
+                opacity: btMouse.containsMouse ? 1.0 : 0.75
+            }
+
             MouseArea {
                 id: btMouse
                 anchors.fill: parent
                 hoverEnabled: true
                 cursorShape: Qt.PointingHandCursor
-                onClicked: pill.bluetooth.togglePanel()
+                onClicked: pill.openQuickSettings("bluetooth")
             }
         }
 

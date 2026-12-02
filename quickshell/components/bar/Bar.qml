@@ -19,10 +19,12 @@ PanelWindow {
     required property var media     // services/media/Player.qml
     required property var battery   // services/power/Battery.qml
     required property var bluetooth // services/bluetooth/Bluetooth.qml
+    required property var wifi      // services/network/Wifi.qml
     required property var net       // services/network/Network.qml
     required property var activity  // services/activity/Activity.qml
     property var toggleNotif: function() {}
     property var openPowerMenu: function() {}
+    property var openQuickSettings: function() {}
 
     Taskbar {
         id: taskbar
@@ -65,7 +67,10 @@ PanelWindow {
         anchors.topMargin: 6
         battery: win.battery
         bluetooth: win.bluetooth
+        wifi: win.wifi
+        net: win.net
         toggleNotif: win.toggleNotif
         openPowerMenu: win.openPowerMenu
+        openQuickSettings: win.openQuickSettings
     }
 }

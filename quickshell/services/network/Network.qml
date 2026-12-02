@@ -14,6 +14,11 @@ Item {
     property var known: ({})     // every non-lo interface seen
     property var links: ({})     // tracked NICs -> { cat, carrier }
 
+    // The uplink actually carrying traffic, so the bar can show Ethernet or
+    // USB tethering instead of a disconnected Wi-Fi radio.
+    property string primaryKind: "none"   // wifi | eth | tether | none
+    property string primaryName: ""
+
     property real lastRx: -1
     property real lastTx: -1
     property real lastTime: 0
@@ -22,6 +27,7 @@ Item {
     // blockAllReads flag makes text() wait for that fresh copy
     FileView { id: netDev; path: "/proc/net/dev"; blockAllReads: true; printErrors: false }
     FileView { id: sysfs; path: "/proc/net/dev"; blockAllReads: true; printErrors: false }
+    FileView { id: route; path: "/proc/net/route"; blockAllReads: true; printErrors: false }
 
     Timer {
         interval: 200
@@ -130,6 +136,59 @@ Item {
             link.carrier = c
             announce(name, link.cat, c === 1)
         }
+
+        root.updatePrimary()
+    }
+
+    function updatePrimary() {
+        route.reload()
+        const lines = route.text().split("\n")
+        let iface = ""
+
+        // /proc/net/route: destination 00000000 is the default route.
+        for (let i = 1; i < lines.length; i++) {
+            const f = lines[i].trim().split(/\s+/)
+            if (f.length < 2) continue
+            if (f[1] === "00000000") {
+                iface = f[0]
+                break
+            }
+        }
+
+        // No default route yet: fall back to a carrier-up wired link so the
+        // bar does not claim Wi-Fi while an Ethernet cable is physically up.
+        if (iface === "") {
+            for (const name of Object.keys(root.links)) {
+                if (root.links[name].carrier === 1) {
+                    iface = name
+                    break
+                }
+            }
+        }
+
+        if (iface.startsWith("wl")) {
+            root.primaryName = iface
+            root.primaryKind = "wifi"
+            return
+        }
+
+        let link = iface === "" ? undefined : root.links[iface]
+
+        // A VPN or bridge can own the default route. Fall back to the physical
+        // wired uplink, then to Wi-Fi, instead of labelling a tunnel Ethernet.
+        if (link === undefined) {
+            iface = ""
+            for (const name of Object.keys(root.links)) {
+                if (root.links[name].carrier === 1) {
+                    iface = name
+                    link = root.links[name]
+                    break
+                }
+            }
+        }
+
+        root.primaryName = iface
+        root.primaryKind = link === undefined ? "none" : link.cat
     }
 
     function announce(name, cat, up) {
