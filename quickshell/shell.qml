@@ -26,6 +26,7 @@ import "components/wallpaper" as Wallpaper
 import "components/screenshot" as Screenshot
 import "components/quicksettings" as QuickSettings
 import "components/calendar" as CalendarUi
+import "components/cheatsheet" as CheatsheetUi
 import "components/polkit" as PolkitUi
 
 ShellRoot {
@@ -33,6 +34,8 @@ ShellRoot {
     Power.Notifier {}
     Power.Battery { id: batteryService }
     Power.Session { id: sessionService }
+    Power.Caffeine { id: caffeineService }
+    Power.Updates { id: updatesService }
     Media.Player { id: mediaService }
     Network.Network { id: netService }
     Network.Wifi { id: wifiService }
@@ -46,6 +49,7 @@ ShellRoot {
     Switcher.Ipc { sw: switcherService }
     Audio.Volume { id: volumeService }
     Display.Brightness { id: brightnessService }
+    Display.NightLight { id: nightLightService }
 
     NotifService.NotificationCenter { id: notifCenter }
 
@@ -120,14 +124,17 @@ ShellRoot {
                 screen: v.modelData
                 toggleNotif: function() {
                     calendarPopup.close();
+                    cheatsheetPopup.close();
                     quickSettings.open("notifications");
                 }
                 openPowerMenu: function() {
                     calendarPopup.close();
+                    cheatsheetPopup.close();
                     powerMenu.open();
                 }
                 toggleCalendar: function() {
                     quickSettings.close();
+                    cheatsheetPopup.close();
                     calendarPopup.toggle();
                 }
                 apps: appsService
@@ -136,9 +143,12 @@ ShellRoot {
                 bluetooth: bluetoothService
                 wifi: wifiService
                 net: netService
+                notifications: notifCenter
+                updates: updatesService
                 activity: activityService
                 openQuickSettings: function(section) {
                     calendarPopup.close();
+                    cheatsheetPopup.close();
                     quickSettings.open(section);
                 }
             }
@@ -165,11 +175,16 @@ ShellRoot {
                 brightness: brightnessService
                 battery: batteryService
                 center: notifCenter
+                notifications: notifCenter
+                caffeine: caffeineService
+                nightLight: nightLightService
+                updates: updatesService
                 openNotifs: function() { notifViewer.isOpen = true }
                 openPowerMenu: function() { powerMenu.open() }
                 onOpened: {
                     calendarPopup.close();
                     launcherPopup.close();
+                    cheatsheetPopup.close();
                 }
             }
 
@@ -181,6 +196,7 @@ ShellRoot {
                 onOpened: {
                     quickSettings.close();
                     launcherPopup.close();
+                    cheatsheetPopup.close();
                 }
             }
 
@@ -198,6 +214,18 @@ ShellRoot {
                 onOpened: {
                     quickSettings.close();
                     calendarPopup.close();
+                    cheatsheetPopup.close();
+                }
+            }
+
+            // qs ipc call cheatsheet <toggle|open|hide|info>
+            CheatsheetUi.Cheatsheet {
+                id: cheatsheetPopup
+                screen: v.modelData
+                onOpened: {
+                    quickSettings.close();
+                    calendarPopup.close();
+                    launcherPopup.close();
                 }
             }
 

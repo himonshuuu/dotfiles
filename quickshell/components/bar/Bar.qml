@@ -24,6 +24,8 @@ PanelWindow {
     required property var bluetooth // services/bluetooth/Bluetooth.qml
     required property var wifi      // services/network/Wifi.qml
     required property var net       // services/network/Network.qml
+    required property var notifications // services/notifications/NotificationCenter.qml
+    required property var updates   // services/power/Updates.qml
     required property var activity  // services/activity/Activity.qml
     property var toggleNotif: function() {}
     property var openPowerMenu: function() {}
@@ -78,6 +80,8 @@ PanelWindow {
         bluetooth: win.bluetooth
         wifi: win.wifi
         net: win.net
+        notifications: win.notifications
+        updates: win.updates
         toggleNotif: win.toggleNotif
         openPowerMenu: win.openPowerMenu
         openQuickSettings: win.openQuickSettings

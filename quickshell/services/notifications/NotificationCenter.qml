@@ -18,6 +18,22 @@ Item {
     property int activeCount: 0
     property string fingerprint: ""
 
+    // Persistent so a reload does not quietly turn popups back on.
+    PersistentProperties {
+        id: prefs
+        reloadableId: "notificationCenter"
+        property bool dnd: false
+    }
+
+    readonly property bool dnd: prefs.dnd
+
+    function setDnd(value) {
+        prefs.dnd = value;
+        if (value) root.popups = [];
+    }
+
+    function toggleDnd() { root.setDnd(!prefs.dnd); }
+
     NotificationServer {
         id: server
         keepOnReload: true
@@ -31,8 +47,10 @@ Item {
         inlineReplySupported: false
 
         onNotification: function(n) {
-            root.playSound();
             root.adopt(n);
+
+            if (root.dnd) return;
+            root.playSound();
 
             var arr = root.popups.concat([n]);
             while (arr.length > root.maxPopups) arr.shift();

@@ -13,6 +13,8 @@ Rectangle {
     required property var bluetooth
     required property var wifi
     required property var net       // services/network/Network.qml
+    required property var notifications // services/notifications/NotificationCenter.qml
+    required property var updates   // services/power/Updates.qml
     property var toggleNotif: function() {}
     property var openPowerMenu: function() {}
     property var openQuickSettings: function() {}
@@ -42,13 +44,50 @@ Rectangle {
         spacing: 6
 
         Item {
+            width: updatesRow.implicitWidth
+            height: pill.cell
+            visible: pill.updates && pill.updates.count > 0
+
+            Row {
+                id: updatesRow
+                anchors.centerIn: parent
+                spacing: 4
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: "󰚰"
+                    color: Theme.accentText
+                    font.family: Theme.textFont
+                    font.pixelSize: 12
+                }
+
+                Text {
+                    anchors.verticalCenter: parent.verticalCenter
+                    text: pill.updates ? String(pill.updates.count) : ""
+                    color: Theme.accentText
+                    font.family: Theme.textFont
+                    font.pixelSize: Theme.pixelSize
+                }
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: pill.openQuickSettings("")
+            }
+        }
+
+        Item {
             width: pill.cell
             height: pill.cell
 
             Text {
                 anchors.centerIn: parent
-                text: "󰂚"
-                color: bellMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
+                text: pill.notifications && pill.notifications.dnd
+                    ? "󰂛" : "󰂚"
+                color: pill.notifications && pill.notifications.dnd
+                    ? Theme.textMuted
+                    : (bellMouse.containsMouse ? Theme.textPrimary : Theme.textMuted)
                 font.family: Theme.textFont
                 font.pixelSize: Theme.pixelSize
             }

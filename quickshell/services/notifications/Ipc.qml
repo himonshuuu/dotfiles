@@ -16,8 +16,26 @@ Item {
             console.log("notifcenter live=" + ipc.center.live.length
                 + " history=" + ipc.center.history.length
                 + " popups=" + ipc.center.popups.length
-                + " items=" + ipc.center.items.length);
+                + " items=" + ipc.center.items.length
+                + " dnd=" + ipc.center.dnd);
         }
+
+        function dnd(): string {
+            return JSON.stringify({ dnd: ipc.center.dnd });
+        }
+
+        function state(): string {
+            return JSON.stringify({
+                live: ipc.center.live.length,
+                history: ipc.center.history.length,
+                popups: ipc.center.popups.length,
+                items: ipc.center.items.length,
+                dnd: ipc.center.dnd
+            });
+        }
+
+        function toggleDnd(): void { ipc.center.toggleDnd() }
+        function setDnd(on: bool): void { ipc.center.setDnd(on) }
 
         function dump(): void {
             var items = ipc.center.items;

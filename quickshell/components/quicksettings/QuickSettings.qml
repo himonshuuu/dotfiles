@@ -27,6 +27,10 @@ PanelWindow {
     required property var brightness
     required property var battery
     required property var center
+    required property var notifications
+    required property var caffeine
+    required property var nightLight
+    required property var updates
 
     property var openNotifs: function() {}
     property var openPowerMenu: function() {}
@@ -56,6 +60,7 @@ PanelWindow {
         if (section !== undefined && section !== null && section !== "")
             win.expanded = section;
         win.isOpen = true;
+        if (win.updates) win.updates.refreshIfStale(21600000);
         win.syncActive();
         win.opened();
         Qt.callLater(function() { keys.forceActiveFocus() });
@@ -246,6 +251,37 @@ PanelWindow {
                 }
             }
 
+            // ----------------------------------------------------- toggles
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 8
+
+                QsToggle {
+                    Layout.fillWidth: true
+                    glyph: win.notifications.dnd ? "󰂛" : "󰂚"
+                    label: "DND"
+                    active: win.notifications.dnd
+                    onToggled: win.notifications.toggleDnd()
+                }
+
+                QsToggle {
+                    Layout.fillWidth: true
+                    glyph: "󰅶"
+                    label: "Awake"
+                    active: win.caffeine.active
+                    onToggled: win.caffeine.toggle()
+                }
+
+                QsToggle {
+                    Layout.fillWidth: true
+                    glyph: "󰖔"
+                    label: "Night"
+                    active: win.nightLight.active
+                    available: win.nightLight.available
+                    onToggled: win.nightLight.toggle()
+                }
+            }
+
             // ---------------------------------------------------- details
             WifiList {
                 Layout.fillWidth: true
@@ -346,6 +382,100 @@ PanelWindow {
                     color: Theme.textSecondary
                     font.family: Theme.textFont
                     font.pixelSize: 10
+                }
+            }
+
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: 12
+                visible: win.nightLight.available && win.nightLight.active
+
+                Rectangle {
+                    width: 28
+                    height: 28
+                    radius: 6
+                    color: "transparent"
+
+                    Text {
+                        anchors.centerIn: parent
+                        text: "󰖔"
+                        color: Theme.accentText
+                        font.family: Theme.textFont
+                        font.pixelSize: 16
+                    }
+                }
+
+                QsSlider {
+                    Layout.fillWidth: true
+                    value: (win.nightLight.temperature - 2500) / 4000
+                    onMoved: function(value) {
+                        win.nightLight.setTemperature(2500 + value * 4000)
+                    }
+                }
+
+                Text {
+                    Layout.preferredWidth: 44
+                    horizontalAlignment: Text.AlignRight
+                    text: win.nightLight.temperature + "K"
+                    color: Theme.textSecondary
+                    font.family: Theme.textFont
+                    font.pixelSize: 10
+                }
+            }
+
+            Rectangle {
+                Layout.fillWidth: true
+                implicitHeight: 36
+                visible: win.updates && win.updates.count > 0
+                radius: Theme.radiusControl
+                color: Theme.bgItem
+
+                RowLayout {
+                    anchors.fill: parent
+                    anchors.leftMargin: 10
+                    anchors.rightMargin: 8
+                    spacing: 8
+
+                    Text {
+                        text: "󰚰"
+                        color: Theme.accentText
+                        font.family: Theme.textFont
+                        font.pixelSize: 13
+                    }
+
+                    Text {
+                        Layout.fillWidth: true
+                        text: (win.updates ? win.updates.count : 0)
+                            + ((win.updates && win.updates.count === 1)
+                                ? " update" : " updates")
+                        color: Theme.textSecondary
+                        font.family: Theme.textFont
+                        font.pixelSize: 10
+                        elide: Text.ElideRight
+                    }
+
+                    Rectangle {
+                        width: 62
+                        height: 24
+                        radius: 6
+                        color: updateHover.hovered
+                            ? Theme.activeBg : Theme.bgItemHover
+
+                        Text {
+                            anchors.centerIn: parent
+                            text: "Update"
+                            color: Theme.textPrimary
+                            font.family: Theme.textFont
+                            font.pixelSize: 9
+                        }
+
+                        HoverHandler { id: updateHover }
+                        MouseArea {
+                            anchors.fill: parent
+                            cursorShape: Qt.PointingHandCursor
+                            onClicked: if (win.updates) win.updates.openUpdater()
+                        }
+                    }
                 }
             }
 

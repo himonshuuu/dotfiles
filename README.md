@@ -5,7 +5,7 @@ Arch Linux + Hyprland (Lua) with a Quickshell island bar.
 | folder | what |
 |---|---|
 | `hypr/` | monitors, appearance, input, keybinds, autostart, window rules |
-| `quickshell/` | GNOME-style top bar, OSD, notifications, app-grid launcher, power menu, lock screen, wallpaper, screenshot, quick settings (Wi-Fi, Bluetooth, volume, brightness), polkit agent |
+| `quickshell/` | GNOME-style top bar, OSD, notifications, app-grid launcher, power menu, lock screen, wallpaper, screenshot, quick settings (Wi-Fi, Bluetooth, volume, brightness, DND, night light, updates), polkit agent |
 | `kitty/` | terminal |
 
 ## Install
@@ -28,10 +28,11 @@ qs ipc call <target> <function>
 ```
 
 Targets: `notifcenter`, `notifviewer`, `launcher`, `powermenu`, `quicksettings`,
-`calendar`, `wallpaper`, `screenshot`, `bluetooth`, `network`, `polkit`, `session`.
+`calendar`, `caffeine`, `nightlight`, `updates`, `cheatsheet`, `wallpaper`,
+`screenshot`, `bluetooth`, `network`, `polkit`, `session`.
 
 Quick settings opens with `SUPER + S`; click the clock/date in the bar for the
-calendar.
+calendar; `SUPER + /` opens the keyboard shortcut cheat sheet.
 
 ## Calendar
 
@@ -65,6 +66,17 @@ or Google API project.
 effectively a read-only calendar password. The Wi-Fi section talks to `iwd` over
 D-Bus through `quickshell/scripts/iwd_bridge.py`, so it needs `iwd`,
 `python-dbus`, and `python-gobject` rather than NetworkManager.
+
+## Quick settings extras
+
+- **DND** suppresses notification popups; notifications still land in history.
+- **Awake** holds a Wayland idle inhibitor until toggled off.
+- **Night** uses `hyprsunset` (`sudo pacman -S hyprsunset`). The service starts
+  it on demand if it is not already running.
+- **Updates** prefers `checkupdates` from `pacman-contrib` and falls back to
+  `pacman -Qu`. The Update button opens `kitty -e sudo pacman -Syu`.
+- **Cheatsheet** is curated from `hypr/keybinds.lua` because Hyprland's Lua
+  binding metadata exposes dispatcher indices instead of command text.
 
 ## Boot
 
