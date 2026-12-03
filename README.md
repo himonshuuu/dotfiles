@@ -185,5 +185,7 @@ The Tabler icons in `quickshell/icons/` are MIT licensed; their license is in
 ## Screenshots
 
 ![Home](screenshots/home.png)
+
 ![App Launcher](screenshots/applauncher.png)
+
 ![Quick Settings](screenshots/quicksettings.png)
