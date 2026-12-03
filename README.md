@@ -16,6 +16,36 @@ This repository assumes Arch Linux is already installed. For a manual install,
 follow the [Arch Linux install guide](https://himon.xyz/blog/arch-linux-install-guide).
 For an automated install, use `archinstall` from the live ISO.
 
+## Requirements
+
+Install the base packages:
+
+```sh
+sudo pacman -S --needed hyprland quickshell kitty ttf-jetbrains-mono-nerd \
+  gnome-keyring polkit upower \
+  pipewire pipewire-pulse wireplumber libpulse \
+  bluez bluez-utils \
+  iwd python python-dbus python-gobject \
+  brightnessctl grim wf-recorder wl-clipboard cliphist \
+  hyprsunset power-profiles-daemon libnotify xdg-utils
+```
+
+Enable the services the shell uses:
+
+```sh
+sudo systemctl enable --now iwd bluetooth power-profiles-daemon
+```
+
+`quickshell` starts from `hypr/autostart.lua`. Do not run NetworkManager on the
+same wireless device as `iwd`; this setup uses `iwd`.
+
+Optional packages:
+
+- `paru` from the AUR for the Updates panel. Without it the panel falls back to
+  `checkupdates` or `pacman -Qu`.
+- `pacman-contrib` for the `checkupdates` fallback.
+- `xdg-desktop-portal-hyprland` for screen sharing from applications.
+
 ## Install
 
 ```sh
@@ -145,6 +175,15 @@ After config changes Quickshell hot-reloads. A clean restart is:
 pkill -x quickshell; qs
 ```
 
+## License
+
+MIT. See [LICENSE](LICENSE).
+
+The Tabler icons in `quickshell/icons/` are MIT licensed; their license is in
+`quickshell/icons/LICENSE`.
+
 ## Screenshots
 
-![Top bar](screenshots/bar.png)
+![Home](screenshots/home.png)
+![App Launcher](screenshots/applauncher.png)
+![Quick Settings](screenshots/quicksettings.png)
