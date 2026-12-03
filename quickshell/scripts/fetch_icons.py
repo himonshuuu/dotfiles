@@ -8,6 +8,7 @@ fallback if the API rate-limits us.
 """
 
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -71,19 +72,42 @@ def main():
         except Exception as error:
             print("missing:", remote, error)
 
+    theme = (ROOT.parent / "config" / "theme.js").read_text(encoding="utf-8")
+    tones = {}
+    for match in re.finditer(
+            r'var\s+(textPrimary|textSecondary|textMuted|accentText|accent|hot)'
+            r'\s*=\s*"(#[0-9a-fA-F]{6})"', theme):
+        tones[match.group(1)] = match.group(2)
+    if not tones:
+        print("could not read theme tones")
+        return 1
+
     failed = []
     for local, remote in icons.items():
         svg = remote_to_svg.get(remote)
         if not svg:
             failed.append(local)
             continue
-        (ROOT / (local + ".svg")).write_text(svg, encoding="utf-8")
+
+        # The base file is already colored so previewers never show black
+        # currentColor; Icon.qml reads one of the tone directories.
+        (ROOT / (local + ".svg")).write_text(
+            svg.replace("currentColor", tones["textPrimary"]),
+            encoding="utf-8")
+        for tone, color in tones.items():
+            target = ROOT / tone
+            target.mkdir(exist_ok=True)
+            (target / (local + ".svg")).write_text(
+                svg.replace("currentColor", color), encoding="utf-8")
         print("wrote", local, "<-", remote)
 
     (ROOT / "README.md").write_text(
         "# UI icons\n\n"
         "SVG chrome icons are vendored from [Tabler Icons]"
         "(https://tabler.io/icons) through Iconify. Tabler is MIT licensed.\n\n"
+        "Each icon is pre-tinted into `textPrimary`, `textSecondary`, `textMuted`,"
+        " `accentText`, `accent` and `hot` directories so the QML side does not"
+        " need a colorization effect.\n\n"
         "Run `python3 ../scripts/fetch_icons.py` after editing `manifest.json`.\n"
         "The shell does not call Iconify at runtime.\n",
         encoding="utf-8")
