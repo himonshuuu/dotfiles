@@ -1,4 +1,5 @@
 import QtQuick
+import "../common"
 import "../../config/theme.js" as Theme
 
 // Center section: clock, date, current media (MPRIS).
@@ -74,10 +75,11 @@ Rectangle {
                 id: mediaRow
                 anchors.verticalCenter: parent.verticalCenter
                 spacing: 5
-                Text {
+                Icon {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: pill.media.playing ? "󰎈" : "󰏤"
-                    color: Theme.accent; font.family: Theme.textFont; font.pixelSize: Theme.pixelSize
+                    name: "music"
+                    color: Theme.accent
+                    size: 13
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter

@@ -1,4 +1,5 @@
 import QtQuick
+import "../common"
 import "../../config/theme.js" as Theme
 
 // A quiet two-line control tile. The whole tile toggles the radio; the
@@ -16,7 +17,7 @@ Rectangle {
     border.color: root.active ? Theme.border : "transparent"
     opacity: root.available ? 1 : 0.55
 
-    property string glyph: ""
+    property string icon: ""
     property string label: ""
     property string detail: ""
     property bool active: false
@@ -47,12 +48,11 @@ Rectangle {
         radius: Theme.radiusControl
         color: root.active ? Theme.bg : Theme.bgItemHover
 
-        Text {
+        Icon {
             anchors.centerIn: parent
-            text: root.glyph
+            name: root.icon
             color: root.active ? Theme.textPrimary : Theme.textSecondary
-            font.family: Theme.textFont
-            font.pixelSize: 18
+            size: 18
         }
     }
 
@@ -92,13 +92,12 @@ Rectangle {
         width: 24
         height: 32
 
-        Text {
+        Icon {
             anchors.centerIn: parent
-            text: "›"
+            name: "chevron-right"
             rotation: root.expanded ? 90 : 0
             color: chevronMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
-            font.family: Theme.textFont
-            font.pixelSize: 18
+            size: 16
 
             Behavior on rotation { NumberAnimation { duration: 140; easing.type: Easing.OutCubic } }
         }

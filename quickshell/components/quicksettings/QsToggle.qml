@@ -1,7 +1,8 @@
 import QtQuick
+import "../common"
 import "../../config/theme.js" as Theme
 
-// Compact three-across toggle used for DND / caffeine / night light.
+// Compact toggle used for DND / caffeine / night light / recording.
 Rectangle {
     id: root
 
@@ -14,7 +15,7 @@ Rectangle {
     border.color: root.active ? Theme.border : "transparent"
     opacity: root.available ? 1 : 0.55
 
-    property string glyph: ""
+    property string icon: ""
     property string label: ""
     property bool active: false
     property bool available: true
@@ -35,12 +36,11 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 6
 
-        Text {
+        Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: root.glyph
+            name: root.icon
             color: root.active ? Theme.accentText : Theme.textMuted
-            font.family: Theme.textFont
-            font.pixelSize: 16
+            size: 16
         }
 
         Text {

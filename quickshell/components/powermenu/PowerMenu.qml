@@ -3,6 +3,7 @@ import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
+import "../common"
 import "../../config/theme.js" as Theme
 
 // Power menu (SUPER+M) - lock / log out / restart / shut down. Session.qml owns the actions.
@@ -107,10 +108,10 @@ PanelWindow {
 
                 Repeater {
                     model: [
-                        { glyph: "󰌾", label: "Lock" },
-                        { glyph: "󰍃", label: "Log out" },
-                        { glyph: "󰜉", label: "Restart" },
-                        { glyph: "󰐥", label: "Shut down" }
+                        { icon: "lock", label: "Lock" },
+                        { icon: "logout", label: "Log out" },
+                        { icon: "rotate", label: "Restart" },
+                        { icon: "power", label: "Shut down" }
                     ]
 
                     delegate: Item {
@@ -132,12 +133,11 @@ PanelWindow {
                                 ? Theme.activeBg
                                 : (cellMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem)
 
-                            Text {
+                            Icon {
                                 anchors.centerIn: parent
-                                text: cell.modelData.glyph
+                                name: cell.modelData.icon
                                 color: Theme.textPrimary
-                                font.family: Theme.textFont
-                                font.pixelSize: 28
+                                size: 28
                             }
                         }
 

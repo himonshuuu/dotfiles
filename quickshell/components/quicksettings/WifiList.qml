@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../common"
 import "../../config/theme.js" as Theme
 
 // Wi-Fi detail list inside the quick-settings card. Left-click connects or
@@ -263,12 +264,11 @@ ColumnLayout {
                     }
                 }
 
-                Text {
+                Icon {
                     visible: row.net && row.net.secured
-                    text: "󰌾"
+                    name: "lock"
                     color: Theme.textMuted
-                    font.family: Theme.textFont
-                    font.pixelSize: 12
+                    size: 12
                 }
             }
 
@@ -393,11 +393,11 @@ ColumnLayout {
                     radius: 6
                     color: cancelMouse.containsMouse ? Theme.bgItemHover : "transparent"
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: "✕"
+                        name: "x"
                         color: Theme.textMuted
-                        font.pixelSize: 11
+                        size: 11
                     }
 
                     MouseArea {

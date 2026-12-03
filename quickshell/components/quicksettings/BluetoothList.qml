@@ -1,6 +1,7 @@
 import QtQuick
 import QtQuick.Layouts
 import Quickshell.Bluetooth
+import "../common"
 import "../../config/theme.js" as Theme
 
 // Bluetooth detail list inside the quick-settings card. Discovery starts when
@@ -138,12 +139,11 @@ ColumnLayout {
                     Layout.preferredWidth: 20
                     Layout.preferredHeight: 20
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: "󰂯"
+                        name: "bluetooth"
                         color: row.connected ? Theme.accentText : Theme.textMuted
-                        font.family: Theme.textFont
-                        font.pixelSize: 16
+                        size: 16
                     }
                 }
 

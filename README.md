@@ -68,6 +68,19 @@ effectively a read-only calendar password. The Wi-Fi section talks to `iwd` over
 D-Bus through `quickshell/scripts/iwd_bridge.py`, so it needs `iwd`,
 `python-dbus`, and `python-gobject` rather than NetworkManager.
 
+## Icons
+
+Bar and quick-settings chrome use monochrome SVGs from Tabler, vendored by
+Iconify into `quickshell/icons/`. There is no runtime network dependency.
+`quickshell/icons/manifest.json` maps semantic names to icon IDs; after editing
+it, refresh the files with:
+
+```sh
+python3 quickshell/scripts/fetch_icons.py
+```
+
+Tabler is MIT licensed; the license is kept in `quickshell/icons/LICENSE`.
+
 ## Quick settings extras
 
 - **DND** suppresses notification popups; notifications still land in history.

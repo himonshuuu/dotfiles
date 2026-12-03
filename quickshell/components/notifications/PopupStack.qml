@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../common"
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Services.Notifications
@@ -219,11 +220,11 @@ PanelWindow {
                         radius: 6
                         color: closeArea.containsMouse ? Theme.bgItem : "transparent"
 
-                        Text {
+                        Icon {
                             anchors.centerIn: parent
-                            text: "✕"
+                            name: "x"
                             color: Theme.textMuted
-                            font.pixelSize: 11
+                            size: 11
                         }
                         MouseArea {
                             id: closeArea

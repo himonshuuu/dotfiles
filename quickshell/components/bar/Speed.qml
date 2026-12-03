@@ -1,4 +1,5 @@
 import QtQuick
+import "../common"
 import "../../config/theme.js" as Theme
 
 // Realtime throughput cluster.
@@ -32,12 +33,11 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 4
 
-        Text {
+        Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: ""
+            name: "arrow-down"
             color: pill.net.rxRate > 0 ? Theme.hot : Theme.textMuted
-            font.family: Theme.textFont
-            font.pixelSize: Theme.pixelSize
+            size: 12
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter
@@ -50,12 +50,11 @@ Rectangle {
 
         Item { width: 9; height: 1 }
 
-        Text {
+        Icon {
             anchors.verticalCenter: parent.verticalCenter
-            text: ""
+            name: "arrow-up"
             color: pill.net.txRate > 0 ? Theme.hot : Theme.textMuted
-            font.family: Theme.textFont
-            font.pixelSize: Theme.pixelSize
+            size: 12
         }
         Text {
             anchors.verticalCenter: parent.verticalCenter

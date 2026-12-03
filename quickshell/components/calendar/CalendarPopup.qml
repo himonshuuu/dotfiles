@@ -2,6 +2,7 @@ import QtQuick
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
+import "../common"
 import "../../config/theme.js" as Theme
 
 // Calendar popover under the clock: month on the left, agenda on the right.
@@ -203,12 +204,12 @@ PanelWindow {
                             radius: 6
                             color: prevHover.hovered ? Theme.bgItemHover : "transparent"
 
-                            Text {
+                            Icon {
                                 anchors.centerIn: parent
-                                text: "‹"
-                                color: prevHover.hovered ? Theme.textPrimary : Theme.textMuted
-                                font.family: Theme.textFont
-                                font.pixelSize: 18
+                                name: "chevron-left"
+                                color: prevHover.hovered
+                                    ? Theme.textPrimary : Theme.textMuted
+                                size: 16
                             }
 
                             HoverHandler { id: prevHover }
@@ -225,12 +226,12 @@ PanelWindow {
                             radius: 6
                             color: nextHover.hovered ? Theme.bgItemHover : "transparent"
 
-                            Text {
+                            Icon {
                                 anchors.centerIn: parent
-                                text: "›"
-                                color: nextHover.hovered ? Theme.textPrimary : Theme.textMuted
-                                font.family: Theme.textFont
-                                font.pixelSize: 18
+                                name: "chevron-right"
+                                color: nextHover.hovered
+                                    ? Theme.textPrimary : Theme.textMuted
+                                size: 16
                             }
 
                             HoverHandler { id: nextHover }
@@ -431,13 +432,12 @@ PanelWindow {
                             radius: 5
                             color: refreshHover.hovered ? Theme.bgItemHover : "transparent"
 
-                            Text {
+                            Icon {
                                 anchors.centerIn: parent
-                                text: "↻"
+                                name: "refresh"
                                 color: refreshHover.hovered
                                     ? Theme.textPrimary : Theme.textMuted
-                                font.family: Theme.textFont
-                                font.pixelSize: 12
+                                size: 12
                             }
 
                             HoverHandler { id: refreshHover }

@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../common"
 import Quickshell
 import Quickshell.Wayland
 import Quickshell.Io
@@ -130,11 +131,11 @@ PanelWindow {
                     radius: 6
                     color: closeMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: "✕"
+                        name: "x"
                         color: Theme.textPrimary
-                        font.pixelSize: 11
+                        size: 11
                     }
                     MouseArea {
                         id: closeMouse
@@ -392,11 +393,11 @@ PanelWindow {
                                 radius: 6
                                 color: dismissMouse.containsMouse ? Theme.bgItem : "transparent"
 
-                                Text {
+                                Icon {
                                     anchors.centerIn: parent
-                                    text: "✕"
+                                    name: "x"
                                     color: Theme.textMuted
-                                    font.pixelSize: 11
+                                    size: 11
                                 }
                                 MouseArea {
                                     id: dismissMouse

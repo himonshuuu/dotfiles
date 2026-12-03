@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Effects
+import "../common"
 import Quickshell
 import Quickshell.Wayland
 import "../../config/theme.js" as Theme
@@ -136,12 +137,11 @@ PanelWindow {
                         radius: 18
                         color: playMouse.containsMouse ? Theme.bgItemHover : Theme.bgItem
 
-                        Text {
+                        Icon {
                             anchors.centerIn: parent
-                            text: win.media.playing ? "󰏤" : ""
+                            name: win.media.playing ? "pause" : "play"
                             color: Theme.textPrimary
-                            font.family: Theme.textFont
-                            font.pixelSize: 16
+                            size: 16
                         }
                         MouseArea {
                             id: playMouse
@@ -166,12 +166,12 @@ PanelWindow {
                         width: 20
                         height: 20
 
-                        Text {
+                        Icon {
                             anchors.centerIn: parent
-                            text: "󰒮"
-                            color: prevMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
-                            font.family: Theme.textFont
-                            font.pixelSize: 14
+                            name: "previous"
+                            color: prevMouse.containsMouse
+                                ? Theme.textPrimary : Theme.textMuted
+                            size: 14
                         }
                         MouseArea {
                             id: prevMouse
@@ -216,12 +216,12 @@ PanelWindow {
                         width: 20
                         height: 20
 
-                        Text {
+                        Icon {
                             anchors.centerIn: parent
-                            text: "󰒭"
-                            color: nextMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
-                            font.family: Theme.textFont
-                            font.pixelSize: 14
+                            name: "next"
+                            color: nextMouse.containsMouse
+                                ? Theme.textPrimary : Theme.textMuted
+                            size: 14
                         }
                         MouseArea {
                             id: nextMouse

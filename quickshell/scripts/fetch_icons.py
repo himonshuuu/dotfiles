@@ -1,0 +1,98 @@
+#!/usr/bin/env python3
+"""Vendor the shell's UI icons from Iconify.
+
+Runtime network access is deliberately avoided: run this once (or when the
+manifest changes) and commit the resulting SVGs. The batch endpoint gives us a
+single request for the whole Tabler set; per-icon jsDelivr downloads are the
+fallback if the API rate-limits us.
+"""
+
+import json
+import sys
+import time
+import urllib.request
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent / "icons"
+MANIFEST = ROOT / "manifest.json"
+UA = {"User-Agent": "Mozilla/5.0"}
+PACK = "tabler"
+
+
+def get(url, attempts=2):
+    last = None
+    for index in range(attempts):
+        try:
+            request = urllib.request.Request(url, headers=UA)
+            with urllib.request.urlopen(request, timeout=30) as response:
+                return response.read()
+        except Exception as error:
+            last = error
+            if index + 1 < attempts:
+                time.sleep(2 + index * 3)
+    raise last
+
+
+def wrap(body):
+    return ('<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" '
+            'viewBox="0 0 24 24">' + body + "</svg>\n")
+
+
+def fetch_jsdelivr(remote):
+    url = ("https://cdn.jsdelivr.net/npm/@tabler/icons@latest/"
+           "icons/outline/" + remote + ".svg")
+    return get(url).decode("utf-8")
+
+
+def main():
+    manifest = json.loads(MANIFEST.read_text(encoding="utf-8"))
+    icons = manifest.get("icons", {})
+    if not icons:
+        print("manifest has no icons")
+        return 1
+
+    remotes = sorted(set(icons.values()))
+    remote_to_svg = {}
+    api = ("https://api.iconify.design/" + PACK + ".json?icons="
+           + ",".join(remotes) + "&height=24")
+    try:
+        data = json.loads(get(api).decode("utf-8"))
+        for name, icon in (data.get("icons") or {}).items():
+            remote_to_svg[name] = wrap(icon.get("body", ""))
+        missing = data.get("not_found") or []
+    except Exception as error:
+        print("batch fetch failed:", error)
+        missing = remotes
+
+    for remote in missing:
+        try:
+            remote_to_svg[remote] = fetch_jsdelivr(remote)
+            print("fallback:", remote)
+        except Exception as error:
+            print("missing:", remote, error)
+
+    failed = []
+    for local, remote in icons.items():
+        svg = remote_to_svg.get(remote)
+        if not svg:
+            failed.append(local)
+            continue
+        (ROOT / (local + ".svg")).write_text(svg, encoding="utf-8")
+        print("wrote", local, "<-", remote)
+
+    (ROOT / "README.md").write_text(
+        "# UI icons\n\n"
+        "SVG chrome icons are vendored from [Tabler Icons]"
+        "(https://tabler.io/icons) through Iconify. Tabler is MIT licensed.\n\n"
+        "Run `python3 ../scripts/fetch_icons.py` after editing `manifest.json`.\n"
+        "The shell does not call Iconify at runtime.\n",
+        encoding="utf-8")
+
+    if failed:
+        print("failed:", ", ".join(failed))
+        return 1
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

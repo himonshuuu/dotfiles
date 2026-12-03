@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../common"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -154,11 +155,10 @@ PanelWindow {
                     anchors.rightMargin: 12
                     spacing: 8
 
-                    Text {
-                        text: "󰅍"
+                    Icon {
+                        name: "search"
                         color: Theme.textMuted
-                        font.family: Theme.textFont
-                        font.pixelSize: 14
+                        size: 14
                     }
 
                     Item {
@@ -282,13 +282,12 @@ PanelWindow {
                             color: Theme.bgItem
                             clip: true
 
-                            Text {
+                            Icon {
                                 anchors.centerIn: parent
                                 visible: !row.modelData.image
-                                text: "󰅍"
+                                name: "clipboard"
                                 color: Theme.textMuted
-                                font.family: Theme.textFont
-                                font.pixelSize: 16
+                                size: 16
                             }
 
                             Image {

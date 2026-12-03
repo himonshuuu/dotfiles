@@ -1,4 +1,5 @@
 import QtQuick
+import "../common"
 import "../../config/theme.js" as Theme
 
 // Mic / speaker / screen-share activity cluster; each glyph toggles its side.
@@ -16,16 +17,15 @@ Rectangle {
         anchors.centerIn: parent
         spacing: 10
 
-        Text {
+        Icon {
             id: micGlyph
             anchors.verticalCenter: parent.verticalCenter
-            text: pill.activity.micMuted ? "" : ""
+            name: pill.activity.micMuted ? "microphone-off" : "microphone"
             color: pill.activity.micMuted ? Theme.hot
                  : pill.activity.speaking ? Theme.hot
                  : pill.activity.micOpen ? Theme.textPrimary
                  : Theme.textMuted
-            font.family: Theme.textFont
-            font.pixelSize: Theme.pixelSize + 12
+            size: 18
 
             MouseArea {
                 anchors.fill: parent
@@ -34,16 +34,16 @@ Rectangle {
                 onClicked: pill.activity.toggleMic()
             }
         }
-        Text {
+
+        Icon {
             id: spkGlyph
             anchors.verticalCenter: parent.verticalCenter
-            text: pill.activity.speakerMuted ? "󰝟" : ""
+            name: pill.activity.speakerMuted ? "volume-mute" : "volume-high"
             color: pill.activity.speakerMuted ? Theme.hot
                  : pill.activity.sounding ? Theme.hot
                  : pill.activity.speakerOpen ? Theme.textPrimary
                  : Theme.textMuted
-            font.family: Theme.textFont
-            font.pixelSize: Theme.pixelSize + 10
+            size: 18
 
             MouseArea {
                 anchors.fill: parent
@@ -52,13 +52,15 @@ Rectangle {
                 onClicked: pill.activity.toggleSpeaker()
             }
         }
-        Text {
+
+        Icon {
             id: scrGlyph
             anchors.verticalCenter: parent.verticalCenter
-            text: pill.activity.privateScreen ? "󰶐" : "󰍹"
-            color: pill.activity.privateScreen || pill.activity.capturing ? Theme.hot : Theme.textMuted
-            font.family: Theme.textFont
-            font.pixelSize: Theme.pixelSize + 8
+            name: pill.activity.privateScreen
+                ? "screen-share-off" : "screen-share"
+            color: pill.activity.privateScreen || pill.activity.capturing
+                ? Theme.hot : Theme.textMuted
+            size: 18
 
             MouseArea {
                 anchors.fill: parent

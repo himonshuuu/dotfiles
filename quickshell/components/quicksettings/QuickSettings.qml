@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../common"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -104,9 +105,9 @@ PanelWindow {
 
     onExpandedChanged: win.syncActive()
 
-    function wifiGlyph() {
-        if (!win.wifi.available || !win.wifi.enabled) return "󰖪";
-        return "󰖩";
+    function wifiIcon() {
+        return (!win.wifi.available || !win.wifi.enabled)
+            ? "wifi-off" : "wifi";
     }
 
     function wifiDetail() {
@@ -115,7 +116,9 @@ PanelWindow {
         return win.wifi.connectedName !== "" ? win.wifi.connectedName : "Disconnected";
     }
 
-    function btGlyph() { return win.bt.powered ? "󰂯" : "󰂲" }
+    function btIcon() {
+        return win.bt.powered ? "bluetooth" : "bluetooth-off";
+    }
 
     function btDetail() {
         if (!win.bt.adapter) return "Unavailable";
@@ -123,11 +126,21 @@ PanelWindow {
         return win.bt.connectedName !== "" ? win.bt.connectedName : "Not connected";
     }
 
-    function volumeGlyph() {
-        if (win.volume.muted || win.volume.level <= 0) return "󰝟";
-        if (win.volume.level > 0.66) return "󰕾";
-        if (win.volume.level > 0.33) return "󰖀";
-        return "󰕿";
+    function batteryIcon() {
+        if (win.battery.charging) return "battery-charging";
+        const p = win.battery.percentage;
+        if (p <= 10) return "battery-alert";
+        if (p <= 30) return "battery-low";
+        if (p <= 60) return "battery-medium";
+        if (p <= 85) return "battery-high";
+        return "battery-full";
+    }
+
+    function volumeIcon() {
+        if (win.volume.muted || win.volume.level <= 0) return "volume-mute";
+        if (win.volume.level > 0.66) return "volume-high";
+        if (win.volume.level > 0.33) return "volume-medium";
+        return "volume-low";
     }
 
     // Quickshell.iconPath is only reachable from QML, so the shared
@@ -209,11 +222,10 @@ PanelWindow {
                     visible: win.battery.ready
                     spacing: 6
 
-                    Text {
-                        text: win.battery.glyph
+                    Icon {
+                        name: win.batteryIcon()
                         color: win.battery.charging ? Theme.accentText : Theme.textMuted
-                        font.family: Theme.textFont
-                        font.pixelSize: 14
+                        size: 14
                     }
 
                     Text {
@@ -232,7 +244,7 @@ PanelWindow {
 
                 QsTile {
                     Layout.fillWidth: true
-                    glyph: win.wifiGlyph()
+                    icon: win.wifiIcon()
                     label: "Wi-Fi"
                     detail: win.wifiDetail()
                     active: win.wifi.enabled && win.wifi.available
@@ -244,7 +256,7 @@ PanelWindow {
 
                 QsTile {
                     Layout.fillWidth: true
-                    glyph: win.btGlyph()
+                    icon: win.btIcon()
                     label: "Bluetooth"
                     detail: win.btDetail()
                     active: win.bt.powered
@@ -262,7 +274,7 @@ PanelWindow {
 
                 QsToggle {
                     Layout.fillWidth: true
-                    glyph: win.notifications.dnd ? "󰂛" : "󰂚"
+                    icon: win.notifications.dnd ? "bell-off" : "bell"
                     label: "DND"
                     active: win.notifications.dnd
                     onToggled: win.notifications.toggleDnd()
@@ -270,7 +282,7 @@ PanelWindow {
 
                 QsToggle {
                     Layout.fillWidth: true
-                    glyph: "󰅶"
+                    icon: "coffee"
                     label: "Awake"
                     active: win.caffeine.active
                     onToggled: win.caffeine.toggle()
@@ -278,7 +290,7 @@ PanelWindow {
 
                 QsToggle {
                     Layout.fillWidth: true
-                    glyph: "󰖔"
+                    icon: "moon"
                     label: "Night"
                     active: win.nightLight.active
                     available: win.nightLight.available
@@ -287,7 +299,7 @@ PanelWindow {
 
                 QsToggle {
                     Layout.fillWidth: true
-                    glyph: "󰑊"
+                    icon: "record"
                     label: "Record"
                     active: win.recorder.recording
                     available: win.recorder.available
@@ -369,12 +381,12 @@ PanelWindow {
                     radius: 6
                     color: muteMouse.containsMouse ? Theme.bgItemHover : "transparent"
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: win.volumeGlyph()
-                        color: win.volume.muted ? Theme.textMuted : Theme.textSecondary
-                        font.family: Theme.textFont
-                        font.pixelSize: 16
+                        name: win.volumeIcon()
+                        color: win.volume.muted
+                            ? Theme.textMuted : Theme.textSecondary
+                        size: 16
                     }
 
                     MouseArea {
@@ -423,12 +435,11 @@ PanelWindow {
                     radius: 5
                     color: outPrevHover.hovered ? Theme.bgItemHover : "transparent"
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: "‹"
+                        name: "chevron-left"
                         color: Theme.textMuted
-                        font.family: Theme.textFont
-                        font.pixelSize: 14
+                        size: 14
                     }
 
                     HoverHandler { id: outPrevHover }
@@ -454,12 +465,11 @@ PanelWindow {
                     radius: 5
                     color: outNextHover.hovered ? Theme.bgItemHover : "transparent"
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: "›"
+                        name: "chevron-right"
                         color: Theme.textMuted
-                        font.family: Theme.textFont
-                        font.pixelSize: 14
+                        size: 14
                     }
 
                     HoverHandler { id: outNextHover }
@@ -490,12 +500,11 @@ PanelWindow {
                     radius: 5
                     color: inPrevHover.hovered ? Theme.bgItemHover : "transparent"
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: "‹"
+                        name: "chevron-left"
                         color: Theme.textMuted
-                        font.family: Theme.textFont
-                        font.pixelSize: 14
+                        size: 14
                     }
 
                     HoverHandler { id: inPrevHover }
@@ -521,12 +530,11 @@ PanelWindow {
                     radius: 5
                     color: inNextHover.hovered ? Theme.bgItemHover : "transparent"
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: "›"
+                        name: "chevron-right"
                         color: Theme.textMuted
-                        font.family: Theme.textFont
-                        font.pixelSize: 14
+                        size: 14
                     }
 
                     HoverHandler { id: inNextHover }
@@ -617,12 +625,11 @@ PanelWindow {
                     radius: 6
                     color: "transparent"
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: "󰃠"
+                        name: "sun"
                         color: Theme.textSecondary
-                        font.family: Theme.textFont
-                        font.pixelSize: 16
+                        size: 16
                     }
                 }
 
@@ -653,12 +660,11 @@ PanelWindow {
                     radius: 6
                     color: "transparent"
 
-                    Text {
+                    Icon {
                         anchors.centerIn: parent
-                        text: "󰖔"
+                        name: "moon"
                         color: Theme.accentText
-                        font.family: Theme.textFont
-                        font.pixelSize: 16
+                        size: 16
                     }
                 }
 
@@ -693,11 +699,10 @@ PanelWindow {
                     anchors.rightMargin: 8
                     spacing: 8
 
-                    Text {
-                        text: "󰚰"
+                    Icon {
+                        name: "download"
                         color: Theme.accentText
-                        font.family: Theme.textFont
-                        font.pixelSize: 13
+                        size: 13
                     }
 
                     Text {
@@ -875,12 +880,11 @@ PanelWindow {
                         radius: 5
                         color: resetHover.hovered ? Theme.bgItemHover : "transparent"
 
-                        Text {
+                        Icon {
                             anchors.centerIn: parent
-                            text: "↺"
+                            name: "rotate"
                             color: Theme.textMuted
-                            font.family: Theme.textFont
-                            font.pixelSize: 12
+                            size: 12
                         }
 
                         HoverHandler { id: resetHover }
@@ -1095,11 +1099,11 @@ PanelWindow {
                             radius: 6
                             color: dismissRowHover.hovered ? Theme.bgItemHover : "transparent"
 
-                            Text {
+                            Icon {
                                 anchors.centerIn: parent
-                                text: "✕"
+                                name: "x"
                                 color: Theme.textMuted
-                                font.pixelSize: 10
+                                size: 10
                             }
 
                             HoverHandler { id: dismissRowHover }
@@ -1137,11 +1141,11 @@ PanelWindow {
                         anchors.centerIn: parent
                         spacing: 6
 
-                        Text {
-                            text: "󰐥"
-                            color: powerHover.hovered ? Theme.textPrimary : Theme.textSecondary
-                            font.family: Theme.textFont
-                            font.pixelSize: 12
+                        Icon {
+                            name: "power"
+                            color: powerHover.hovered
+                                ? Theme.textPrimary : Theme.textSecondary
+                            size: 12
                         }
                         Text {
                             text: "Power"

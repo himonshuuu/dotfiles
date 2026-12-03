@@ -2,6 +2,7 @@ import QtQuick
 import QtQuick.Layouts
 import Quickshell
 import Quickshell.Wayland
+import "../common"
 import "../../config/theme.js" as Theme
 
 // Volume / brightness OSD. It only renders - the numbers arrive from the
@@ -81,13 +82,15 @@ PanelWindow {
             anchors.bottomMargin: 4
             spacing: 10
 
-            Text {
-                text: osd.kind === "volume"
-                    ? (osd.muted ? "󰝟" : (osd.level > 0.66 ? "󰕾" : (osd.level > 0.33 ? "󰖀" : "󰕿")))
-                    : "󰃠"
-                color: (osd.kind === "volume" && osd.muted) ? Theme.textMuted : Theme.accent
-                font.family: Theme.textFont
-                font.pixelSize: 20
+            Icon {
+                name: osd.kind === "volume"
+                    ? (osd.muted ? "volume-mute"
+                        : (osd.level > 0.66 ? "volume-high"
+                            : (osd.level > 0.33 ? "volume-medium" : "volume-low")))
+                    : "sun"
+                color: (osd.kind === "volume" && osd.muted)
+                    ? Theme.textMuted : Theme.accent
+                size: 20
             }
 
             Rectangle {   // progress track

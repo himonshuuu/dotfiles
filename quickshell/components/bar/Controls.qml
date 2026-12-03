@@ -1,4 +1,5 @@
 import QtQuick
+import "../common"
 import "../../config/theme.js" as Theme
 
 // Right status section: status cells then the power button, every cell on the same 20px line.
@@ -23,10 +24,10 @@ Rectangle {
 
     readonly property int cell: 20
 
-    function networkGlyph() {
-        if (pill.net.primaryKind === "tether") return "󰕓";
-        if (pill.net.primaryKind === "eth") return "󰈀";
-        return pill.wifiGlyph();
+    function networkIcon() {
+        if (pill.net.primaryKind === "tether") return "usb";
+        if (pill.net.primaryKind === "eth") return "ethernet";
+        return wifiIcon();
     }
 
     function networkLabel() {
@@ -35,9 +36,19 @@ Rectangle {
         return pill.wifi.connectedName;
     }
 
-    function wifiGlyph() {
-        if (!pill.wifi.available || !pill.wifi.enabled) return "󰖪";
-        return "󰖩";
+    function wifiIcon() {
+        return (!pill.wifi.available || !pill.wifi.enabled)
+            ? "wifi-off" : "wifi";
+    }
+
+    function batteryIcon() {
+        if (pill.battery.charging) return "battery-charging";
+        const p = pill.battery.percentage;
+        if (p <= 10) return "battery-alert";
+        if (p <= 30) return "battery-low";
+        if (p <= 60) return "battery-medium";
+        if (p <= 85) return "battery-high";
+        return "battery-full";
     }
 
     Row {
@@ -51,12 +62,11 @@ Rectangle {
             visible: pill.profiles && pill.profiles.available
                 && pill.profiles.current !== "balanced"
 
-            Text {
+            Icon {
                 anchors.centerIn: parent
-                text: pill.profiles.current === "power-saver" ? "󰌪" : "󰓅"
+                name: pill.profiles.current === "power-saver" ? "leaf" : "bolt"
                 color: Theme.accentText
-                font.family: Theme.textFont
-                font.pixelSize: 13
+                size: 14
             }
 
             MouseArea {
@@ -76,11 +86,12 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: 4
 
-                Text {
+                Rectangle {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "●"
+                    width: 6
+                    height: 6
+                    radius: 3
                     color: Theme.hot
-                    font.pixelSize: 8
                 }
 
                 Text {
@@ -109,12 +120,11 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: 4
 
-                Text {
+                Icon {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: "󰚰"
+                    name: "download"
                     color: Theme.accentText
-                    font.family: Theme.textFont
-                    font.pixelSize: 12
+                    size: 13
                 }
 
                 Text {
@@ -137,15 +147,14 @@ Rectangle {
             width: pill.cell
             height: pill.cell
 
-            Text {
+            Icon {
                 anchors.centerIn: parent
-                text: pill.notifications && pill.notifications.dnd
-                    ? "󰂛" : "󰂚"
+                name: pill.notifications && pill.notifications.dnd
+                    ? "bell-off" : "bell"
                 color: pill.notifications && pill.notifications.dnd
                     ? Theme.textMuted
                     : (bellMouse.containsMouse ? Theme.textPrimary : Theme.textMuted)
-                font.family: Theme.textFont
-                font.pixelSize: Theme.pixelSize
+                size: 14
             }
             MouseArea {
                 id: bellMouse
@@ -165,12 +174,11 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: 4
 
-                Text {
+                Icon {
                     anchors.verticalCenter: parent.verticalCenter
-                    text: pill.networkGlyph()
+                    name: pill.networkIcon()
                     color: wifiMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
-                    font.family: Theme.textFont
-                    font.pixelSize: Theme.pixelSize
+                    size: 14
                 }
                 Text {
                     anchors.verticalCenter: parent.verticalCenter
@@ -196,12 +204,11 @@ Rectangle {
             width: pill.cell
             height: pill.cell
 
-            Text {
+            Icon {
                 anchors.centerIn: parent
-                text: "󰂯"
+                name: pill.bluetooth.powered ? "bluetooth" : "bluetooth-off"
                 color: btMouse.containsMouse ? Theme.textPrimary : Theme.textMuted
-                font.family: Theme.textFont
-                font.pixelSize: Theme.pixelSize
+                size: 14
             }
 
             MouseArea {
@@ -223,11 +230,10 @@ Rectangle {
                 anchors.centerIn: parent
                 spacing: 4
 
-                Text {
-                    text: pill.battery.glyph
+                Icon {
+                    name: pill.batteryIcon()
                     color: pill.battery.charging ? Theme.accent : Theme.textMuted
-                    font.family: Theme.textFont
-                    font.pixelSize: Theme.pixelSize
+                    size: 14
                 }
                 Text {
                     text: pill.battery.percentage + "%"
@@ -249,12 +255,11 @@ Rectangle {
             radius: 6
             color: powerMouse.containsMouse ? Theme.activeBg : "transparent"
 
-            Text {
+            Icon {
                 anchors.centerIn: parent
-                text: "󰐥"
+                name: "power"
                 color: Theme.textPrimary
-                font.family: Theme.textFont
-                font.pixelSize: Theme.pixelSize
+                size: 14
             }
             MouseArea {
                 id: powerMouse

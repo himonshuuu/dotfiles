@@ -1,5 +1,6 @@
 import QtQuick
 import QtQuick.Layouts
+import "../common"
 import Quickshell
 import Quickshell.Io
 import Quickshell.Wayland
@@ -239,11 +240,10 @@ PanelWindow {
             anchors.rightMargin: 16
             spacing: 10
 
-            Text {
-                text: "󰍉"
+            Icon {
+                name: "search"
                 color: input.activeFocus ? Theme.accentText : Theme.textMuted
-                font.family: Theme.textFont
-                font.pixelSize: 16
+                size: 16
             }
 
             Item {
@@ -446,11 +446,10 @@ PanelWindow {
                         anchors.rightMargin: 8
                         spacing: 8
 
-                        Text {
-                            text: "󰈔"
+                        Icon {
+                            name: "file"
                             color: Theme.textMuted
-                            font.family: Theme.textFont
-                            font.pixelSize: 12
+                            size: 12
                         }
 
                         Text {
