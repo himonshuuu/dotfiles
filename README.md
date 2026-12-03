@@ -147,8 +147,4 @@ pkill -x quickshell; qs
 
 ## Screenshots
 
-![Hyprland desktop](https://github.com/user-attachments/assets/f7fbf154-786c-4319-9573-13c797cfb460)
-
 ![Top bar](screenshots/bar.png)
-
-![Terminal with fastfetch](screenshots/terminal.png)
