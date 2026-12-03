@@ -87,6 +87,11 @@ def main():
         "Run `python3 ../scripts/fetch_icons.py` after editing `manifest.json`.\n"
         "The shell does not call Iconify at runtime.\n",
         encoding="utf-8")
+    try:
+        (ROOT / "LICENSE").write_bytes(get(
+            "https://cdn.jsdelivr.net/npm/@tabler/icons@latest/LICENSE"))
+    except Exception as error:
+        print("license fetch failed:", error)
 
     if failed:
         print("failed:", ", ".join(failed))
