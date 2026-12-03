@@ -10,6 +10,12 @@ Arch Linux + Hyprland (Lua) with a Quickshell desktop shell.
 | `quickshell/` | bar, quick settings, app grid, window overview, calendar, notifications, OSD, lock screen, screenshot/recording, wallpaper and polkit |
 | `kitty/` | terminal |
 
+## Arch install
+
+This repository assumes Arch Linux is already installed. For a manual install,
+follow the [Arch Linux install guide](https://himon.xyz/blog/arch-linux-install-guide).
+For an automated install, use `archinstall` from the live ISO.
+
 ## Install
 
 ```sh
@@ -141,6 +147,8 @@ pkill -x quickshell; qs
 
 ## Screenshots
 
-![Terminal with fastfetch](screenshots/terminal.png)
+![Hyprland desktop](https://github.com/user-attachments/assets/f7fbf154-786c-4319-9573-13c797cfb460)
 
-<img width="1920" height="1080" alt="Hyprland desktop" src="https://github.com/user-attachments/assets/f7fbf154-786c-4319-9573-13c797cfb460" />
+![Top bar](screenshots/bar.png)
+
+![Terminal with fastfetch](screenshots/terminal.png)
